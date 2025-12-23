@@ -14,7 +14,7 @@ def get_access_token(driver, timeout=40) -> str:
 
 
 def save_token(token: str, file_path: str = "token.txt") -> str:
-    """토큰을 파일로 저장하고 저장 경로를 반환"""
+    """토큰 파일 저장 + 저장 경로 반환"""
     abs_path = os.path.abspath(file_path)
     with open(abs_path, "w", encoding="utf-8") as f:
         f.write(token)
