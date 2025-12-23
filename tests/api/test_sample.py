@@ -1,15 +1,12 @@
 # test_sample.py
 import requests
-from scripts.get_token import get_access_token
 
 BASE_URL = "https://portal.gov.elice.cloud/api"
 
 
-def test_api(login, get_access_token):
-    token = get_access_token 
-
+def test_api(login):
     headers = {
-        "Authorization": f"Bearer {token}",
+        "Authorization": f"Bearer {login}",
         "Host": "portal.gov.elice.cloud",
         "Content-Type": "application/json"
     }
