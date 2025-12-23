@@ -10,7 +10,7 @@ import os
 load_dotenv()
 
 @pytest.fixture(scope="session")
-def access_token():
+def login():
     driver = webdriver.Chrome()
     wait = WebDriverWait(driver, 10)
 
