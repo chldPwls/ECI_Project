@@ -33,7 +33,7 @@ def login():
         wait.until(EC.presence_of_element_located((By.NAME, "loginId"))).send_keys(user)
         wait.until(EC.presence_of_element_located((By.NAME, "password"))).send_keys(pwd)
         wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, "button[type='submit']"))).click()
-#
+
         wait.until(EC.url_contains("home"))
         yield driver      
 
