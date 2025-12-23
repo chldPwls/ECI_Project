@@ -5,3 +5,7 @@ pytest
 python-dotenv
 webdriver-manager
 pyjwt
+jwt
+
+
+
