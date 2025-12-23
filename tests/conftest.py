@@ -36,7 +36,15 @@ def login():
 
         with open(file_path, "w", encoding="utf-8") as f:
             f.write(token)
-        return token
+            
+        headers = {
+        "Authorization": f"Bearer {token}",
+        "Host": "portal.gov.elice.cloud",
+        "Content-Type": "application/json"
+        }
+        
+        return headers
+        
        
     except Exception as e:
         print(f"로그인 중 오류 발생: {e}")
