@@ -1,41 +1,21 @@
-# [Important] 토큰 로드(Fixture) 및 공통 설정 정의
 import pytest
-from selenium import webdriver
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.chrome.service import Service
-from webdriver_manager.chrome import ChromeDriverManager
-from dotenv import load_dotenv
-import sys, os
+import requests
+from scripts.get_token import get_valid_token
 
-
-PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-
-if PROJECT_ROOT not in sys.path:
-    sys.path.insert(0, PROJECT_ROOT)
-
-load_dotenv()
+BASE_URL = "https://portal.gov.elice.cloud/api"
 
 @pytest.fixture(scope="session")
-def login():
-    options = webdriver.ChromeOptions()
-    service = Service(ChromeDriverManager().install())
-    driver = webdriver.Chrome(service=service, options=options)
-    wait = WebDriverWait(driver, 10)        
+def access_token():
+    return get_valid_token()
 
-    try:
-        driver.get("https://qatrack.elice.io/eci")
+@pytest.fixture
+def api_headers(access_token):
+    return {
+        "Authorization": f"Bearer {access_token}",
+        "Host": "portal.gov.elice.cloud",
+        "Content-Type": "application/json"
+    }
 
-        user = os.getenv("your_id")
-        pwd = os.getenv("your_password")
-
-        wait.until(EC.presence_of_element_located((By.NAME, "loginId"))).send_keys(user)
-        wait.until(EC.presence_of_element_located((By.NAME, "password"))).send_keys(pwd)
-        wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, "button[type='submit']"))).click()
-#
-        wait.until(EC.url_contains("home"))
-        yield driver      
-
-    finally:
-        driver.quit()
+@pytest.fixture
+def api_base_url():
+    return BASE_URL
