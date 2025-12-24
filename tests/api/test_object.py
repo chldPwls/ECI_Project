@@ -1,5 +1,6 @@
 import requests
 import pytest
+import random
 import src.utils.object_generate_names as name_gen
 
 # class TestDashboard:
@@ -48,7 +49,7 @@ def test_dashboard_count_error(api_base_url, api_headers):
     assert response.status_code == 422, f"count error code {response.status_code}"
     assert body["code"] == "invalid_parameters"
 
-def test_get_bucket_list(api_base_url, api_headers):
+def test_bucket_list_get(api_base_url, api_headers):
     response = requests.get(
         f"{api_base_url}/user/resource/storage/object_storage?count=50",
         headers=api_headers
@@ -68,7 +69,7 @@ def test_get_bucket_list(api_base_url, api_headers):
         assert bucket.get("status") == "activated", f"status 값이 'activated'가 아닙니다: {bucket.get('status')}"
 
 
-def test_post_bucket(api_base_url, api_headers):
+def test_bucket_post(api_base_url, api_headers):
     payload = {
         "name": name_gen.generate_bucket_name(),
         "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
@@ -86,7 +87,8 @@ def test_post_bucket(api_base_url, api_headers):
     assert response.status_code == 200, f"dashboard status code {response.status_code}"
     assert "id" in body, "'id' 키 없음"
 
-def test_post_duplicated_name_bucket(api_base_url, api_headers):
+def test_bucket_name_duplicated_error(api_base_url, api_headers):
+    # 바로 만들어서 만든 버킷으로 동작 시키면 더 독립적으로 수행 가능!
     response = requests.get(
         f"{api_base_url}/user/resource/storage/object_storage",
         headers=api_headers
@@ -113,4 +115,42 @@ def test_post_duplicated_name_bucket(api_base_url, api_headers):
         headers=api_headers,
         json = payload
     )
-    assert response.status_code == 409, f"duplicated name code {response.status_code}"
+    assert response.status_code == 409, f"bucket name duplicated code: {response.status_code}"
+
+# @pytest.mark.parametrize("invalid_name", [
+#     "한글" + name_gen.generate_bucket_name(),          
+#     "name with space", 
+#     "~name!^_^", 
+#     "a"*257, 
+#     "" 
+# ])
+# def test_bucket_post_validation_name(api_base_url, api_headers, invalid_name):
+#     payload = {
+#         "name": invalid_name,
+#         "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+#         "size_gib":10,
+#         "tags":{"description":"변경값"}
+#     }
+
+#     response = requests.post(
+#         f"{api_base_url}/user/resource/storage/object_storage",
+#         headers=api_headers,
+#         json = payload
+#     )    
+#     assert response.status_code == 422, f"bucket validation code: {response.status_code}, '{invalid_name}' did not return 422"
+
+def test_bucket_post_validation_size_gib(api_base_url, api_headers):
+    size = random.randint(1, 9)
+    payload = {
+        "name": name_gen.generate_bucket_name(),
+        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "size_gib":size,
+        "tags":{"description":"변경값"}
+    }
+
+    response = requests.post(
+        f"{api_base_url}/user/resource/storage/object_storage",
+        headers=api_headers,
+        json = payload
+    )
+    assert response.status_code == 422, f"bucket validation code: {response.status_code}, '{size}' did not return 422"
