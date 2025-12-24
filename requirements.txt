@@ -4,3 +4,4 @@ selenium
 pytest
 python-dotenv
 webdriver-manager
+pyjwt
