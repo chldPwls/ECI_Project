@@ -1,14 +1,12 @@
 import requests
-from src.api.logic import ensure_network, ensure_subnet
+from src.api.logic import ensure_network, ensure_subnet, get_id_by_name
 from src.api.api_method import api_get, api_post, api_patch, api_delete
 
 
 def test_networkinterface_get(api_base_url, api_headers):
-    network_id = ensure_network(api_base_url, api_headers)
-    subnet_id = ensure_subnet(api_base_url, api_headers, network_id)
-    
-    response = api_get(api_base_url, "/user/resource/network/network_interface", headers=api_headers)
+    response = api_get(api_base_url, "/user/resource/network/network_interface", headers=api_headers, raise_on_error=False)
     assert response.status_code == 200
+    
     
 def test_networkinterface_post(api_base_url, api_headers):
     network_id = ensure_network(api_base_url, api_headers)
@@ -26,92 +24,245 @@ def test_networkinterface_post(api_base_url, api_headers):
         }
     )
     assert response.status_code == 200
-#TC-NETWORK-API-001
-# def test_networkinterface_api(api_base_url, api_headers):
     
-#     network_id = ensure_network(api_base_url, api_headers)
-#     subnet_id = ensure_subnet(api_base_url, api_headers, network_id)
-    
-    
-#     test_interface_get = requests.get(
-#         f"{api_base_url}/user/resource/network/network_interface",
-#         headers=api_headers
-#     )
-#     assert test_interface_get.status_code == 200
 
-#     test_interface_post = requests.post(
-#         f"{api_base_url}/user/resource/network/network_interface",
+
+def test_networkinterface_specific_get(api_base_url, api_headers):
+    interfaceID = get_id_by_name(api_base_url,"/user/resource/network/network_interface", api_headers, "test_04")
+    
+    response = api_get(
+        api_base_url,
+        f"/user/resource/network/network_interface/{interfaceID}",
+        headers=api_headers
+    )
+    assert response.status_code == 200
+    
+def test_networkinterface_specific_patch(api_base_url, api_headers):
+    interfaceID = get_id_by_name(api_base_url,"/user/resource/network/network_interface", api_headers, "test_04")
+    
+    response = api_patch(
+        api_base_url,
+        f"/user/resource/network/network_interface/{interfaceID}",
+        headers=api_headers,
+        json={"name": "test_04_modified"}
+    )
+    assert response.status_code == 200
+    
+def test_networkinterface_delete(api_base_url, api_headers):
+    interfaceID = get_id_by_name(api_base_url,"/user/resource/network/network_interface", api_headers, "test_04_modified")
+
+    response = api_delete(
+        api_base_url,
+        f"/user/resource/network/network_interface/{interfaceID}",
+        headers=api_headers
+    )
+    print(response.json())
+    assert response.status_code == 200
+    
+def test_networksubnet_get(api_base_url, api_headers):
+    
+    response = api_get(
+        api_base_url,
+        "/user/resource/network/subnet",
+        headers=api_headers
+    )
+    assert response.status_code == 200
+
+def test_networksubnet_post(api_base_url, api_headers):
+    network_id = ensure_network(api_base_url, api_headers)
+    
+    response = api_post(
+        api_base_url,
+        "/user/resource/network/subnet",
+        headers=api_headers,
+        json={
+            "name":"test_networksubnet_post4",
+            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "purpose":"virtual_machine",
+            "network_gw":"192.168.0.1/24",
+            "attached_network_id":network_id}
+    )
+    assert response.status_code == 200
+
+def test_networksubnet_specific_get(api_base_url, api_headers):
+    subnetID = get_id_by_name(api_base_url, "/user/resource/network/subnet", api_headers, "test_networksubnet_post4")
+    
+    response = api_get(
+        api_base_url,
+        f"/user/resource/network/subnet/{subnetID}",
+        headers=api_headers
+    )
+    assert response.status_code == 200
+
+def test_networksubnet_specific_patch(api_base_url, api_headers):
+    subnetID = get_id_by_name(api_base_url, "/user/resource/network/subnet", api_headers, "test_networksubnet_post4")
+    
+    response = api_patch(
+        api_base_url,
+        f"/user/resource/network/subnet/{subnetID}",
+        headers=api_headers,
+        json={"name": "test_networksubnet_post4_modified"}
+    )
+    assert response.status_code == 200
+    
+def test_networksubnet_delete(api_base_url, api_headers):
+    subnetID = get_id_by_name(api_base_url, "/user/resource/network/subnet", api_headers, "test_networksubnet_post4_modified")
+
+    response = api_delete(
+        api_base_url,
+        f"/user/resource/network/subnet/{subnetID}",
+        headers=api_headers
+    )
+    print(response.json())
+    assert response.status_code == 200
+
+def test_virtualnetwork_get(api_base_url, api_headers):
+    response = api_get(
+        api_base_url,
+        "/user/resource/network/virtual_network",
+        headers=api_headers
+    )
+    assert response.status_code == 200
+    
+def test_virtualnetwork_post(api_base_url, api_headers):
+    response = api_post(
+        api_base_url,
+        "/user/resource/network/virtual_network",
+        headers=api_headers,
+        json={
+            "name":"virtual_network_test_04",
+            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "network_cidr":"192.168.0.0/16"}
+    )
+    assert response.status_code == 200
+    
+def test_virtualnetwork_specific_get(api_base_url, api_headers):
+    networkID = get_id_by_name(api_base_url, "/user/resource/network/virtual_network", api_headers, "virtual_network_test_04")
+    
+    response = api_get(
+        api_base_url,
+        f"/user/resource/network/virtual_network/{networkID}",
+        headers=api_headers
+    )
+    assert response.status_code == 200  
+
+def test_virtualnetwork_specific_patch(api_base_url, api_headers):
+    networkID = get_id_by_name(api_base_url, "/user/resource/network/virtual_network", api_headers, "virtual_network_test_04")
+    
+    response = api_patch(
+        api_base_url,
+        f"/user/resource/network/virtual_network/{networkID}",
+        headers=api_headers,
+        json={"name": "virtual_network_test_04_modified"}
+    )
+    assert response.status_code == 200
+    
+def test_virtualnetwork_delete(api_base_url, api_headers):
+    networkID = get_id_by_name(api_base_url, "/user/resource/network/virtual_network", api_headers, "virtual_network_test_04_modified")
+
+    response = api_delete(
+        api_base_url,
+        f"/user/resource/network/virtual_network/{networkID}",
+        headers=api_headers
+    )
+    print(response.json())
+    assert response.status_code == 200
+
+def test_ip_get(api_base_url, api_headers):
+    response = api_get(
+        api_base_url,
+        "/user/resource/network/public_ip",
+        headers=api_headers
+    )
+    assert response.status_code == 200
+    
+# def test_ip_post(api_base_url, api_headers):
+#     response = api_post(
+#         api_base_url,
+#         "/user/resource/network/public_ip",
 #         headers=api_headers,
-#         json={"name":"test_04",
-#             "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-#             "attached_subnet_id":subnet_id,
-#             "dr":False}
+#         json={"zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0","dr":False,"ddos":True,"tags":{"Team4":"number01"}}
 #     )
-#     assert test_interface_post.status_code == 200
-#     interfaceID = test_interface_post.json()["id"]
+#     assert response.status_code == 200
     
-#     test_interface_specific_get = requests.get(
-#         f"{api_base_url}/user/resource/network/network_interface/{interfaceID}",
+# def test_ip_specific_get(api_base_url, api_headers):
+    
+#     response = api_get(
+#         api_base_url,
+#         f"/user/resource/network/public_ip/{ipID}",
 #         headers=api_headers
 #     )
-#     assert test_interface_specific_get.status_code == 200
-
-#     test_interface_specific_patch = requests.patch(
-#         f"{api_base_url}/user/resource/network/network_interface/{interfaceID}",
-#         headers=api_headers,
-#         json={"name":"test_04_modified"}
-#     )
-#     assert test_interface_specific_patch.status_code == 200
-
-#     test_interface_delete = requests.delete(
-#         f"{api_base_url}/user/resource/network/network_interface/{interfaceID}",
-#         headers=api_headers
-#     )
-#     print(test_interface_delete.json())
-#     assert test_interface_delete.status_code == 200 
+#     assert response.status_code == 200
     
-# #TC-NETWORK-API-002   
-# def test_networksubnet_api(api_base_url, api_headers):
     
-#     network_id = ensure_network(api_base_url, api_headers)
-#     subnet_id = ensure_subnet(api_base_url, api_headers, network_id)
+def test_no_header(api_base_url, api_headers):
+    response = api_get(api_base_url, "/user/resource/network/network_interface", raise_on_error=False)
+    assert response.status_code == 401
     
-#     test_subnet_get = requests.get(
-#         f"{api_base_url}/user/resource/network/subnet",
-#         headers=api_headers
-#     )
-#     assert test_subnet_get.status_code == 200
-
-#     test_subnet_post = requests.post(
-#         f"{api_base_url}/user/resource/network/subnet",
-#         headers=api_headers,
-#         json={"name":"test_04_subnet_post",
-#             "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-#             "purpose":"virtual_machine",
-#             "network_gw":"192.168.0.1/24",
-#             "attached_network_id": network_id
-#      }
-#     )
+def test_wrong_jsonformat(api_base_url, api_headers):
     
-#     assert test_subnet_post.status_code == 200
-#     subnetID = test_subnet_post.json()["id"]
+    subnet_id = ensure_subnet(api_base_url, api_headers, network_id)
+    network_id = ensure_network(api_base_url, api_headers)
+    
+    response = api_post(
+        api_base_url,
+        "/user/resource/network/network_interface",
+        headers=api_headers,
+        raise_on_error=False,
+        json={
+            "name":"test_04",
+            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0}",
+            "attached_subnet_id": subnet_id,
+            "dr":False
+            }
+    )
+    assert response.status_code == 422
+    
+    
+def test_missing_required_field(api_base_url, api_headers):
+    
 
-#     test_subnet_specific_get = requests.get(
-#         f"{api_base_url}/user/resource/network/subnet/{subnetID}",
-#         headers=api_headers
-#     )
-#     assert test_subnet_specific_get.status_code == 200
-
-#     test_subnet_specific_patch = requests.patch(
-#         f"{api_base_url}/user/resource/network/subnet/{subnetID}",
-#         headers=api_headers,
-#         json={"name": "test_04_subnet_post_modified"}
-#     )
-#     assert test_subnet_specific_patch.status_code == 200
-
-#     test_subnet_delete = requests.delete(
-#         f"{api_base_url}/user/resource/network/subnet/{subnetID}",
-#         headers=api_headers
-#     )
-#     print(test_subnet_delete.json())
-#     assert test_subnet_delete.status_code == 200
+    response = api_post(
+        api_base_url,
+        "/user/resource/network/network_interface",
+        headers=api_headers,
+        raise_on_error=False,
+        json={
+            "name":"test_04",
+            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "attached_subnet_id": "",
+            "dr":False}
+    )
+    assert response.status_code == 422
+    
+def test_duplicate_name(api_base_url, api_headers):
+    network_id = ensure_network(api_base_url, api_headers)
+    subnet_id = ensure_subnet(api_base_url, api_headers, network_id)
+    
+    response1 = api_post(
+        api_base_url,
+        "/user/resource/network/network_interface",
+        headers=api_headers,
+        raise_on_error=False,
+        json={
+            "name":"test_04_duplicate",
+            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "attached_subnet_id": subnet_id,
+            "dr":False}
+    )
+    assert response1.status_code == 200
+    
+    response2 = api_post(
+        api_base_url,
+        "/user/resource/network/network_interface",
+        headers=api_headers,
+        raise_on_error=False,
+        json={
+            "name":"test_04_duplicate",
+            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "attached_subnet_id": subnet_id,
+            "dr":False}
+    )
+    assert response2.status_code == 400 or 409
+    
+    
