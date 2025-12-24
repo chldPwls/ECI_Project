@@ -10,7 +10,7 @@ load_dotenv()
 
 def login_and_fetch_token(driver) -> str:
     """driver를 받아서 로그인 후 accessToken 반환"""
-    wait = WebDriverWait(driver, 10)
+    wait = WebDriverWait(driver, 15)
 
     driver.get("https://qatrack.elice.io/eci")
 
