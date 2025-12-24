@@ -32,3 +32,4 @@ def api_patch(base_url, path, headers=None, raise_on_error=True, **kwargs):
 
 def api_delete(base_url, path, headers=None, raise_on_error=True, **kwargs):
     return api_request("DELETE", base_url, path, headers, raise_on_error=raise_on_error, **kwargs)
+
