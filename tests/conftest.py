@@ -1,19 +1,30 @@
 import pytest
-import requests
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
+
 from scripts.get_token import get_valid_token
 
 BASE_URL = "https://portal.gov.elice.cloud/api"
 
-@pytest.fixture(scope="session")
-def access_token():
-    return get_valid_token()
 
 @pytest.fixture
-def api_headers(access_token):
+def driver():
+    options = Options()
+    options.add_argument("--headless=new")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+
+    driver = webdriver.Chrome(options=options)
+    yield driver
+    driver.quit()
+
+
+@pytest.fixture
+def api_headers(driver):
+    token = get_valid_token(driver)
     return {
-        "Authorization": f"Bearer {access_token}",
-        "Host": "portal.gov.elice.cloud",
-        "Content-Type": "application/json"
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
     }
 
 @pytest.fixture
