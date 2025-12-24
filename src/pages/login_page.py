@@ -1,29 +1,34 @@
 import os
+from dotenv import load_dotenv
+
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
+load_dotenv()
 
-class LoginPage:
-    URL = "https://qatrack.elice.io/eci"
 
-    # 지금 네 코드 기준 locator
-    ID_INPUT = (By.NAME, "loginId")
-    PW_INPUT = (By.NAME, "password")
-    SUBMIT_BTN = (By.CSS_SELECTOR, "button[type='submit']")
+def login_and_fetch_token(driver) -> str:
+    """driver를 받아서 로그인 후 accessToken 반환"""
+    wait = WebDriverWait(driver, 10)
 
-    def __init__(self, driver, timeout=20):
-        self.driver = driver
-        self.wait = WebDriverWait(driver, timeout)
+    driver.get("https://qatrack.elice.io/eci")
 
-    def open(self):
-        self.driver.get(self.URL)
-        return self
+    user = os.getenv("ECI_ID")
+    pwd = os.getenv("ECI_PASSWORD")
+    if not user or not pwd:
+        raise RuntimeError("ECI_ID / ECI_PASSWORD 없음")
 
-    def login(self, user: str, pwd: str):
-        self.wait.until(EC.presence_of_element_located(self.ID_INPUT)).send_keys(user)
-        self.wait.until(EC.presence_of_element_located(self.PW_INPUT)).send_keys(pwd)
-        self.wait.until(EC.element_to_be_clickable(self.SUBMIT_BTN)).click()
-        # 로그인 후 페이지 로딩 최소 대기
-        self.wait.until(lambda d: d.execute_script("return document.readyState") == "complete")
-        return self
+    wait.until(EC.presence_of_element_located((By.NAME, "loginId"))).send_keys(user)
+    wait.until(EC.presence_of_element_located((By.NAME, "password"))).send_keys(pwd)
+    wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, "button[type='submit']"))).click()
+
+    wait.until(EC.url_contains("home"))
+
+    token = driver.execute_script(
+        "return window.localStorage.getItem('accessToken');"
+    )
+    if not token:
+        raise RuntimeError("토큰 발급 실패")
+
+    return token
