@@ -1,13 +1,14 @@
 import pytest
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
-
+from src.api.api_method import api_get, api_post, api_patch, api_delete
 from scripts.get_token import get_valid_token
 
 BASE_URL = "https://portal.gov.elice.cloud/api"
 
 
-@pytest.fixture
+
+@pytest.fixture(scope="session")
 def driver():
     options = Options()
     options.add_argument("--headless=new")
@@ -25,8 +26,10 @@ def api_headers(driver):
     return {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
+        "Host": "portal.gov.elice.cloud"
     }
 
-@pytest.fixture
+
+@pytest.fixture(scope="session")
 def api_base_url():
     return BASE_URL
