@@ -31,16 +31,14 @@ def test_api(api_base_url, api_headers):
             )
             assert essential_subnet.status_code == 200
             
-
-       
-        
     #TC-NETWORK-API-001
-def test_networkinterface_api(api_base_url, api_headers, essential_subnet):
+def test_networkinterface_api(api_base_url, api_headers):
     
     TC_001 = requests.get(
         f"{api_base_url}/user/resource/network/network_interface",
         headers=api_headers
     )
+    print(TC_001.json()[0])
     assert TC_001.status_code == 200
     
     TC_002 = requests.post(
