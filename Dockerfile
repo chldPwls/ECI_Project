@@ -10,5 +10,5 @@ ENV CHROME_BIN=/usr/bin/chromium
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 COPY . .
-#컨테이너 실행 시 기본 동작 설정 -> 나중에 -d로 바꿀 예정
+#컨테이너 실행 시 기본 동작 설정 -> 나중에 -v로 바꿀 예정
 CMD ["pytest", "tests/api", "-s"]
