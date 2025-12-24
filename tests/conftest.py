@@ -7,7 +7,7 @@ from scripts.get_token import get_valid_token
 BASE_URL = "https://portal.gov.elice.cloud/api"
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def driver():
     options = Options()
     options.add_argument("--headless=new")
@@ -18,15 +18,15 @@ def driver():
     yield driver
     driver.quit()
 
-
-@pytest.fixture
+@pytest.fixture(scope="session")
 def api_headers(driver):
     token = get_valid_token(driver)
     return {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
+        "Host": "portal.gov.elice.cloud",
     }
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def api_base_url():
     return BASE_URL
