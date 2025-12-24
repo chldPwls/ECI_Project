@@ -4,6 +4,7 @@ from selenium.webdriver.chrome.options import Options
 from src.api.api_method import api_get, api_post, api_patch, api_delete
 from scripts.get_token import get_valid_token
 
+
 BASE_URL = "https://portal.gov.elice.cloud/api"
 
 

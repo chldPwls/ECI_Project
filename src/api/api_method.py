@@ -16,6 +16,7 @@ def api_request(method, base_url, path, headers=None, raise_on_error=True, **kwa
             RESPONSE: {response.text}
             """
         )
+    
     return response
 
 def api_get(base_url, path, headers=None, raise_on_error=True, **kwargs):
