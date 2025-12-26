@@ -91,3 +91,4 @@ def network_with_ip(resource_manager):
     )
     assert ip_code == 200
     return ip_body
+

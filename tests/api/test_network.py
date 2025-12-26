@@ -192,6 +192,15 @@ def test_ip_specific_patch(network_with_ip, api_base_url, api_headers, network_w
         json={"attached_network_interface_id": interface_body['id']}
     )
     assert response.status_code == 200
+    
+    disconnect_response = api_patch(
+        api_base_url,
+        f"/user/resource/network/public_ip/{ip_body['id']}",
+        headers=api_headers,
+        json={"attached_network_interface_id": None}
+    )   
+    
+    assert disconnect_response.status_code == 200
 
 def test_ip_specific_delete(network_with_ip, api_base_url, api_headers):
     ip_body = network_with_ip
