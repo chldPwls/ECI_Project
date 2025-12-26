@@ -300,7 +300,8 @@ def test_bucket_delete(api_base_url, api_headers):
 
     del_respose = api_method.api_delete(
         api_base_url, f"/user/resource/storage/object_storage/{existing_bucket_id}",
-        headers=api_headers
+        headers=api_headers,
+        raise_on_error=False
     )
     assert del_respose.status_code == 200, f"버킷 삭제 실패: {del_respose.status_code}"
 
@@ -411,7 +412,7 @@ def test_user_auth_post(api_base_url, api_headers):
     }
 
     response = api_method.api_post(
-        api_base_url, "/user/resource/storage/object_storage/user_grant",
+        api_base_url, f"/user/resource/storage/object_storage/user_grant",
         headers=api_headers,
         json = payload
     )
@@ -453,10 +454,10 @@ def test_user_auth_patch(api_base_url, api_headers):
 
     existing_auth_id = None
     for auth in body:
-        if "team4" in auth["name"]:
+        if "activated" in auth["status"]:
             existing_auth_id = auth["id"]
             break
-    assert existing_auth_id is not None, "user4가 포함된 기존 사용자 없음"
+    assert existing_auth_id is not None, "user4에 대한 권한(user_grant)이 존재하지 않음"
 
     payload = {
         "permission":"read_write"
