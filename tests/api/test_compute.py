@@ -1,13 +1,14 @@
 import os
 import time
 import uuid
+import pytest
 import requests
 from src.api.api_method import api_get, api_post, api_patch, api_delete
+from src.api.logic import ensure_network, ensure_subnet
+from src.api.compute_fixture import vm_post
 
-ZONE_ID = os.getenv("ECI_ZONE_ID", "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0")
-INSTANCE_TYPE_ID = os.getenv("ECI_INSTANCE_TYPE_ID", "abb0fa6a-dcdf-459d-9313-0f51e35e7632")
-SUBNET_ID = os.getenv("ECI_SUBNET_ID", "a5f16be4-e447-4b86-bfe7-ab083c65a43b")
-BLOCK_STORAGE_ID = os.getenv("ECI_BLOCK_STORAGE_ID", "9f2fd5f6-ad76-496c-9868-775f01f46869")  
+
+BLOCK_STORAGE_ID = os.getenv("ECI_BLOCK_STORAGE_ID", "4df3452d-07e8-4bfe-a874-2df672212d61")  
 
 
 # def wait_until(predicate, timeout=180, interval=3, desc="condition"):
@@ -32,10 +33,10 @@ def _json(resp):
         return {}
 
 def _extract_id(body: dict):
-    # 응답이 {"id": "..."} 또는 {"virtual_machine_id": "..."} 같은 경우 커버
+    
     if not isinstance(body, dict):
         return None
-    return body.get("id") or body.get("virtual_machine_id")
+    return body.get("id") 
 
 
 def test_vm_list_get(api_base_url, api_headers):
@@ -47,36 +48,28 @@ def test_vm_list_get(api_base_url, api_headers):
     assert resp.status_code == 200
 
     data = resp.json()
-    # 예: {"items":[...], "total":...} 이런 형태일 수도 있으니 실제 응답 보고 키만 맞추면 됨
+   
     assert data is not None
 
-def test_virtual_machine_crud(api_base_url, api_headers):
-    suffix = uuid.uuid4().hex[:8]
-    vm_name = f"vm-crud-{suffix}"
+def test_vm_post(api_base_url, api_headers, vm_post):
+    vm_post_resp_status = vm_post["vm_post_resp_status"]
+    assert vm_post_resp_status == 200
+    vm_post_resp_body = vm_post["vm_post_resp_body"]
+    assert vm_post_resp_body is not None
 
-    # 1) CREATE
-    create_payload = {
-        "name": vm_name,
-        "zone_id": ZONE_ID,
-        "instance_type_id": INSTANCE_TYPE_ID,
-        "always_on": False,
-        "dr": False,
-        "username": "user1",
-        "password": "securepass9#",
-        "on_init_script": "",
-    }
-
-    create_resp = api_post(
+def test_vm_get(api_base_url, api_headers, vm_post):
+    vm_id = vm_post["vm_id"]
+    vm_get_resp = api_get(
         api_base_url,
-        "/user/resource/compute/virtual_machine",
+        f"/user/resource/compute/virtual_machine/{vm_id}",
         headers=api_headers,
-        json=create_payload,
     )
-    assert create_resp.status_code in (200, 201)
+    assert vm_get_resp.status_code == 200
+    vm_get_body = vm_get_resp.json()
+    assert vm_get_body is not None
 
-    create_body = _json(create_resp)
-    vm_id = _extract_id(create_body)
-    assert vm_id, f"CREATE 응답에서 vm_id를 못 찾음: {create_body}"
+def test_vm_patch(api_base_url, api_headers, vm_post):
+
 
     # 2) READ (상세 조회)
     read_resp = api_get(
@@ -138,11 +131,14 @@ def test_virtual_machine_crud(api_base_url, api_headers):
     assert status == "deleted", f"삭제 상태 아님: status={status}, body={body}"
     assert body.get("deleted"), f"deleted 타임스탬프 없음: body={body}"
 
-    
-def test_vm_create_post_and_verify(api_base_url, api_headers):
+@pytest.fixture(scope="session")    
+def vm_create_post(api_base_url, api_headers):
     suffix = uuid.uuid4().hex[:8]
     nic_name = f"team4-nic-{suffix}"
     vm_name = f"team4-vm-{suffix}"
+
+    network_id = ensure_network(api_base_url, api_headers)
+    SUBNET_ID = ensure_subnet(api_base_url, api_headers, network_id)
 
     # 1) NIC 생성
     nic_payload = {
@@ -158,7 +154,7 @@ def test_vm_create_post_and_verify(api_base_url, api_headers):
         json=nic_payload,
     )
     nic_body = _json(nic_resp)
-    nic_id = nic_body.get("id") or nic_body.get("network_interface_id")
+    nic_id = nic_body.get("id") 
     assert nic_id, f"NIC 생성 응답에서 id를 못 찾음: {nic_body}"
 
     # 2) VM 생성 (POST 검증 핵심)
@@ -183,27 +179,8 @@ def test_vm_create_post_and_verify(api_base_url, api_headers):
     assert vm_resp.status_code in (200, 201), f"VM 생성 status 이상: {vm_resp.status_code}, {vm_resp.text}"
     vm_body = _json(vm_resp)
 
-    vm_id = vm_body.get("id") or vm_body.get("virtual_machine_id")
+    vm_id = vm_body.get("id") 
     assert vm_id, f"VM 생성 응답에서 id를 못 찾음: {vm_body}"
-
-    # # (B) 요청값 반영 1차 검증(응답에 필드가 있을 때만)
-    # if "name" in vm_body:
-    #     assert vm_body["name"] == vm_name
-    # if "zone_id" in vm_body:
-    #     assert vm_body["zone_id"] == ZONE_ID
-
-    # # 3) GET으로 실제 생성 확인(비동기라 폴링)
-    # def vm_is_ready():
-    #     r = api_get(
-    #         api_base_url,
-    #         f"/user/resource/compute/virtual_machine/{vm_id}",
-    #         headers=api_headers,
-    #     )
-    #     body = json_of(r)
-    #     status = (body.get("status") or body.get("state") or "").lower()
-    #     return status in ("running", "active", "available")  # 실제 값에 맞게 조정
-
-    # wait_until(vm_is_ready, timeout=180, interval=3, desc="VM ready")
 
     # 4) NIC attach PATCH + 검증
     api_patch(
@@ -239,4 +216,32 @@ def test_vm_create_post_and_verify(api_base_url, api_headers):
         if "attached_machine_id" in bs_body:
             assert bs_body["attached_machine_id"] == vm_id
 
+    return vm_id
 
+def test_vm_allocation_post_runs_and_stop(api_base_url, api_headers, vm_create_post):
+    vm_id = vm_create_post
+
+    # 실행(할당) POST
+    alloc_resp = api_post(
+        api_base_url,
+        "/user/resource/compute/virtual_machine_allocation",
+        headers=api_headers,
+        json={"machine_id": vm_id, "zone_id": ZONE_ID},
+    )
+    assert alloc_resp.status_code in (200, 201, 202, 204)
+
+    alloc_body = _json(alloc_resp)
+    alloc_id = alloc_body.get("id")
+    assert alloc_id, f"할당 응답에서 id를 못 찾음: {alloc_body}"
+
+    # 정지(할당 해제) DELETE
+    alloc_del_resp = api_delete(
+        api_base_url,
+        f"/user/resource/compute/virtual_machine_allocation/{alloc_id}",
+        headers=api_headers,
+    )
+    assert alloc_del_resp.status_code in (200, 202, 204)
+
+    alloc_del_body = _json(alloc_del_resp)
+    assert alloc_del_body is not None
+    
