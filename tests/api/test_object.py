@@ -252,7 +252,7 @@ def test_user_auth_post(user_grant):
     assert status_code == 200, f"사용자 권한 추가 실패: {status_code}"
     assert "id" in grant
 
-# TC-OS-API-018 
+# TC-OS-API-019 
 def test_user_auth_patch(api_base_url, api_headers, user_grant):
     _, grant = user_grant
     payload = {
@@ -265,3 +265,15 @@ def test_user_auth_patch(api_base_url, api_headers, user_grant):
         json = payload
     )
     assert response.status_code == 200, f"사용자 권한 수정 실패: {response.status_code}"
+
+# TC-OS-API-020
+def test_user_auth_delete(api_base_url, api_headers, user_grant):
+    _, grant = user_grant
+
+    response = api_method.api_delete(
+        api_base_url,
+        f"/user/resource/storage/object_storage/user_grant/{grant['id']}",
+        headers=api_headers,
+        raise_on_error=False
+    )
+    assert response.status_code == 200, f"버킷 삭제 실패: {response.status_code}"

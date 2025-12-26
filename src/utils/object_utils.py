@@ -3,6 +3,7 @@ import random
 import string
 import time
 import requests
+from src.api import api_method
 
 def _random_suffix(length=4):
     return ''.join(random.choices(string.ascii_lowercase + string.digits, k=length))
@@ -31,3 +32,15 @@ def wait_for_user_activation(user_id, api_base_url, api_headers, timeout=30, int
         time.sleep(interval)
     
     return False
+
+def wait_for_grant_activation(grant_id, api_base_url, api_headers, timeout=30):
+    start = time.time()
+    while time.time() - start < timeout:
+        status, grant = api_method.api_get(
+            api_base_url, f"/user/resource/storage/object_storage/user_grant/{grant_id}",
+            headers=api_headers
+        )
+        if grant["status"] == "activated":
+            return grant
+        time.sleep(1)
+    raise TimeoutError(f"user_grant {grant_id} did not activate within {timeout} seconds")
