@@ -33,7 +33,6 @@ def api_headers(driver):
         "Host": "portal.gov.elice.cloud"
     }
 
-
 @pytest.fixture(scope="session")
 def api_base_url():
     return BASE_URL
@@ -41,7 +40,7 @@ def api_base_url():
 @pytest.fixture(scope="function")
 def resource_manager(api_base_url, api_headers):
     created_resources = []
-
+    
     def create(path, json=None, params=None):
         res = api_post(
             api_base_url,
@@ -81,5 +80,3 @@ def resource_manager(api_base_url, api_headers):
 
         if res.status_code not in (200, 404, 409):
             pytest.fail(f"리소스 정리 실패: {res.text}")
-        
-
