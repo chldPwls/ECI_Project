@@ -11,7 +11,7 @@ BASE_URL = "https://portal.gov.elice.cloud/api"
 @pytest.fixture(scope="session")
 def driver():
     options = Options()
-    # options.add_argument("--headless=new")
+    options.add_argument("--headless=new")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--window-size=1400,900")
@@ -57,6 +57,17 @@ def resource_manager(api_base_url, api_headers):
     yield create
 
     for path, resource in reversed(created_resources):
+        if path == "/user/resource/network/public_ip" and resource.get("attached_network_interface_id"):
+            # 공인 IP가 네트워크 인터페이스에 연결된 상태라면 먼저 해제
+            patch = api_patch(
+                api_base_url,
+                f"{path}/{resource['id']}",
+                headers=api_headers,
+                json={"attached_network_interface_id": None}
+            )
+            if patch.status_code not in (200, 404, 409):
+                pytest.fail(f"공인 IP 연결 해제 실패: {patch.text}")
+        
         res = api_delete(
             api_base_url,
             f"{path}/{resource['id']}",
@@ -66,4 +77,5 @@ def resource_manager(api_base_url, api_headers):
 
         if res.status_code not in (200, 404, 409):
             pytest.fail(f"리소스 정리 실패: {res.text}")
+        
 
