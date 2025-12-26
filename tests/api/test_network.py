@@ -206,67 +206,71 @@ def test_ip_specific_delete(network_with_ip, api_base_url, api_headers):
 def test_no_header(api_base_url):
     response = api_get(api_base_url, "/user/resource/network/network_interface", raise_on_error=False)
     assert response.status_code == 401
+
+def test_wrong_jsonformat(resource_manager, network_with_subnet, raise_on_error=False):
+    network_body, subnet_body = network_with_subnet
     
-def test_wrong_jsonformat(api_base_url, api_headers):
-    response = api_post(
-        api_base_url,
-        "/user/resource/network/network_interface",
-        headers=api_headers,
-        raise_on_error=False,
+    interface_code, interface_body = resource_manager(
+        path="/user/resource/network/network_interface",
         json={
-            "name":"test_04",
+            "name":"test_interface_04",
             "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0}",
-            "attached_subnet_id": subnet_id,
-            "dr":False
+            "attached_subnet_id":subnet_body["id"],
+            "dr":False}
+    )
+    
+    assert interface_code == 422
+    
+def test_missing_required_field(resource_manager, raise_on_error=False):
+    
+    interface_code, interface_body = resource_manager(
+        path="/user/resource/network/network_interface",    
+        json={
+            "name":"test_interface_04",
+            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "attached_subnet_id":"",
+            "dr":False}
+    )
+    assert interface_code == 422
+    
+def test_duplicate_name(resource_manager, network_with_subnet):
+    
+    network_body, subnet_body = network_with_subnet
+    
+    response1_code, response1_body = resource_manager(
+        path="/user/resource/network/network_interface",
+        json={
+            "name":"test_04_duplicate",
+            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "attached_subnet_id": subnet_body["id"],
+            "dr":False}
+    ) 
+    assert response1_code == 200
+    
+    response2_code, response2_body = resource_manager(
+        path="/user/resource/network/network_interface",    
+        json={
+            "name":"test_04_duplicate",
+            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "attached_subnet_id": subnet_body["id"],
+            "dr":False}
+    )
+    assert response2_code == 409
+
+def test_ip_format(resource_manager, network_with_subnet):
+    network_body, subnet_body = network_with_subnet
+    
+    ip_code, ip_body = resource_manager(
+        path="/user/resource/network/public_ip",
+        json={
+            "name":"test_ip_format_04",
+            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "attached_subnet_id": subnet_body["id"],
+            "ip":"999.999.999.999",
+            "dr": False
             }
     )
-    assert response.status_code == 422
-    
-    
-def test_missing_required_field(api_base_url, api_headers):
-    
-
-    response = api_post(
-        api_base_url,
-        "/user/resource/network/network_interface",
-        headers=api_headers,
-        raise_on_error=False,
-        json={
-            "name":"test_04",
-            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "attached_subnet_id": "",
-            "dr":False}
-    )
-    assert response.status_code == 422
-    
-def test_duplicate_name(api_base_url, api_headers):
-    network_id = ensure_network(api_base_url, api_headers)
-    subnet_id = ensure_subnet(api_base_url, api_headers, network_id)
-    
-    response1 = api_post(
-        api_base_url,
-        "/user/resource/network/network_interface",
-        headers=api_headers,
-        raise_on_error=False,
-        json={
-            "name":"test_04_duplicate",
-            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "attached_subnet_id": subnet_id,
-            "dr":False}
-    )
-    assert response1.status_code == 200
-    
-    response2 = api_post(
-        api_base_url,
-        "/user/resource/network/network_interface",
-        headers=api_headers,
-        raise_on_error=False,
-        json={
-            "name":"test_04_duplicate",
-            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "attached_subnet_id": subnet_id,
-            "dr":False}
-    )
-    assert response2.status_code == 400 or 409
+    print(ip_code)
+    print(ip_body)
     
     
