@@ -1,7 +1,7 @@
 import requests
 import pytest
 import random
-import src.utils.object_utils as name_gen
+from src.utils.object_utils import *
 import src.api.api_method as api_method
 
 # class TestDashboard:
@@ -11,7 +11,10 @@ def test_dashboard_get(api_base_url, api_headers):
         "filter_status": "activated",
         "count": 50
     }
-    response = api_method.api_get(api_base_url, "/user/resource/storage/object_storage", params=params, headers=api_headers)
+    response = api_method.api_get(
+        api_base_url, "/user/resource/storage/object_storage", 
+        params=params, headers=api_headers
+    )
     
     body = response.json()
 
@@ -86,7 +89,7 @@ def test_bucket_name_duplicated_error(api_base_url, api_headers, object_bucket):
 # # TC-OS-API-006
 # @pytest.mark.negative
 # @pytest.mark.parametrize("invalid_name", [
-#     "한글" + name_gen.generate_bucket_name(), 
+#     "한글" + generate_bucket_name(), 
 #     "name with space", 
 #     "~name!^_^", 
 #     "a"*257, 
@@ -113,7 +116,7 @@ def test_bucket_name_duplicated_error(api_base_url, api_headers, object_bucket):
 # def test_bucket_post_validation_size_gib(api_base_url, api_headers):
 #     size = random.randint(1, 9)
 #     payload = {
-#         "name": name_gen.generate_bucket_name(),
+#         "name": generate_bucket_name(),
 #         "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
 #         "size_gib":size,
 #         "tags":{"description":"사이즈 유효성 검사"}
@@ -147,7 +150,7 @@ def test_bucket_detail_get(api_base_url, api_headers, object_bucket):
 # # TC-OS-API-012
 # @pytest.mark.negative
 # @pytest.mark.parametrize("invalid_name", [
-#     "한글" + name_gen.generate_bucket_name(),
+#     "한글" + generate_bucket_name(),
 #     "a"*257, 
 #     "" 
 # ])
@@ -185,7 +188,7 @@ def test_bucket_detail_get(api_base_url, api_headers, object_bucket):
 # def test_bucket_patch(api_base_url, api_headers, object_bucket):
 #     _, bucket = object_bucket
 #     payload = {
-#         "name": name_gen.generate_bucket_name(),
+#         "name": generate_bucket_name(),
 #         "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
 #         "size_gib":10,
 #         "tags":{"description":"버킷 수정 성공"}
@@ -255,6 +258,9 @@ def test_user_auth_post(user_grant):
 # TC-OS-API-019 
 def test_user_auth_patch(api_base_url, api_headers, user_grant):
     _, grant = user_grant
+
+    assert wait_until_grant_activated(grant["id"], api_base_url, api_headers), "사용자 권한 생성 timeout"
+
     payload = {
         "permission":"read_write"
     }
@@ -262,7 +268,8 @@ def test_user_auth_patch(api_base_url, api_headers, user_grant):
     response = api_method.api_patch(
         api_base_url, f"/user/resource/storage/object_storage/user_grant/{grant['id']}",
         headers=api_headers,
-        json = payload
+        json = payload,
+        raise_on_error = False
     )
     assert response.status_code == 200, f"사용자 권한 수정 실패: {response.status_code}"
 
@@ -276,4 +283,22 @@ def test_user_auth_delete(api_base_url, api_headers, user_grant):
         headers=api_headers,
         raise_on_error=False
     )
-    assert response.status_code == 200, f"버킷 삭제 실패: {response.status_code}"
+    assert response.status_code == 200, f"사용자 권한 삭제 실패: {response.status_code}"
+
+# TC-OS-API-021
+def test_user_patch(object_user):
+    status_code, user = object_user
+    assert status_code == 200, f"사용자 정보 수정 실패: {status_code}"
+    assert "id" in user
+
+# TC-OS-API-022
+def test_user_delete(object_user, api_base_url, api_headers):
+    _, user = object_user
+
+    response = api_method.api_delete(
+        api_base_url,
+        f"/user/resource/storage/object_storage/user/{user['id']}",
+        headers=api_headers,
+        raise_on_error=False
+    )
+    assert response.status_code == 200, f"사용자 삭제 실패: {response.status_code}"

@@ -1,4 +1,4 @@
-import src.utils.object_generate_names as random
+import src.utils.object_utils as random
 
 def post_block_storage(create):
     payload = {

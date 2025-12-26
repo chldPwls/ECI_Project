@@ -7,8 +7,6 @@ from src.utils.object_utils import *
 # USER_PATH = "/user/resource/storage/object_storage/user"
 # GRANT_PATH = "/user/resource/storage/object_storage/user_grant"
 
-
-
 @pytest.fixture(scope="function")
 def object_bucket(resource_manager):
     bucket_name = name_gen.generate_bucket_name()
@@ -71,5 +69,4 @@ def user_grant(resource_manager, api_base_url, api_headers):
         "permission": "read_only"
         }
     )
-    grant = wait_for_grant_activation(grant["id"], api_base_url, api_headers)
     return status, grant

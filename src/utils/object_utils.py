@@ -9,13 +9,12 @@ def _random_suffix(length=4):
     return ''.join(random.choices(string.ascii_lowercase + string.digits, k=length))
 
 def generate_bucket_name(prefix="team4-bucket"):
-    return f"{prefix}-{datetime.now():%Y%m%d}-{_random_suffix()}"
+    return f"{prefix}-{_random_suffix()}"
 
 def generate_user_name(prefix="user4"):
     return f"{prefix}-{_random_suffix()}"
 
-
-def wait_for_user_activation(user_id, api_base_url, api_headers, timeout=30, interval=2):
+def wait_for_user_activation(user_id, api_base_url, api_headers, timeout=30):
     start_time = time.time()
     
     while time.time() - start_time < timeout:
@@ -29,18 +28,23 @@ def wait_for_user_activation(user_id, api_base_url, api_headers, timeout=30, int
         if user_data.get("status") == "activated":
             return True
         
-        time.sleep(interval)
+        time.sleep(2)
     
     return False
 
-def wait_for_grant_activation(grant_id, api_base_url, api_headers, timeout=30):
+def wait_until_grant_activated(grant_id, api_base_url, api_headers, timeout=20):
+    import time
     start = time.time()
     while time.time() - start < timeout:
-        status, grant = api_method.api_get(
-            api_base_url, f"/user/resource/storage/object_storage/user_grant/{grant_id}",
-            headers=api_headers
+        res = api_method.api_get(
+            api_base_url,
+            f"/user/resource/storage/object_storage/user_grant/{grant_id}",
+            headers=api_headers,
+            raise_on_error=False
         )
-        if grant["status"] == "activated":
-            return grant
+        if res.status_code == 200:
+            body = res.json()
+            if body.get("status") == "activated":
+                return True
         time.sleep(1)
-    raise TimeoutError(f"user_grant {grant_id} did not activate within {timeout} seconds")
+    return False
