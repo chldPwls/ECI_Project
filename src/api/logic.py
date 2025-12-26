@@ -75,3 +75,4 @@ def get_id_by_tag(api_base_url, path, headers, tag):
         return interface["id"]
     else:
         raise ValueError(f"Interface with tag {tag} not found.")
+    

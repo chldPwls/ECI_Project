@@ -39,38 +39,36 @@ def resource_manager(api_base_url, api_headers):
     created_resources = []
 
     def create(
-        method,
         path,
         json=None,
-        params=None
-    ):
-        if method == "post":
-            res = api_post(
-                api_base_url,
-                path,
-                headers=api_headers,
-                json=json,
-                params=params,
-            )
-        else:
-            raise ValueError(f"지원하지 않는 method: {method}")
-
+        params=None):
+        
+        res = api_post(
+            api_base_url,
+            path,
+            headers=api_headers,
+            json=json,
+            params=params
+        )
         assert res.status_code == 200, f"실패: {res.text}"
 
         status_code = res.status_code
-        resource_id = res.json()["id"]
-        assert resource_id, "응답에서 id 추출 실패"
+        resource_id = res.json()
 
         created_resources.append((path, resource_id))
         return status_code, resource_id
 
     yield create
-    
-    for path, resource_id in reversed(created_resources):
+
+    for path, resource in reversed(created_resources):
         res = api_delete(
             api_base_url,
-            f"{path}/{resource_id}",
+            f"{path}/{resource['id']}",
             headers=api_headers,
+            raise_on_error=False
         )
-        assert res.status_code in (200, 202, 204), f"cleanup 실패: {path}/{resource_id}"
+
+        if res.status_code not in (200, 404, 409):
+            pytest.fail(f"리소스 정리 실패: {res.text}")
+        
 

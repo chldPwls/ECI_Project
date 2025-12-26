@@ -92,7 +92,6 @@ def test_networksubnet_post(resource_manager):
 
 def test_networksubnet_specific_get(resource_manager, api_base_url, api_headers):
     network_code, network_id = resource_manager(
-        method="post",
         path="/user/resource/network/virtual_network",
         json={
             "name":"virtual_network_test_04",
@@ -100,7 +99,6 @@ def test_networksubnet_specific_get(resource_manager, api_base_url, api_headers)
             "network_cidr":"192.168.0.0/16"}    
         )
     subnet_code, subnet_id = resource_manager(
-        method="post",
         path="/user/resource/network/subnet",
         json={
             "name":"test_networksubnet_post4",
@@ -118,7 +116,6 @@ def test_networksubnet_specific_get(resource_manager, api_base_url, api_headers)
 
 def test_networksubnet_specific_patch(resource_manager, api_base_url, api_headers):
     network_code, network_id = resource_manager(
-        method="post",
         path="/user/resource/network/virtual_network",
         json={
             "name":"virtual_network_test_04",
@@ -126,7 +123,6 @@ def test_networksubnet_specific_patch(resource_manager, api_base_url, api_header
             "network_cidr":"192.168.0.0/16"}    
         )
     subnet_code, subnet_id = resource_manager(
-        method="post",
         path="/user/resource/network/subnet",
         json={
             "name":"test_networksubnet_post4",
@@ -144,15 +140,28 @@ def test_networksubnet_specific_patch(resource_manager, api_base_url, api_header
     assert patch.status_code == 200
 
     
-def test_networksubnet_delete(api_base_url, api_headers):
-    subnetID = get_id_by_name(api_base_url, "/user/resource/network/subnet", api_headers, "test_networksubnet_post4_modified")
-
+def test_networksubnet_specific_delete(resource_manager, api_base_url, api_headers):
+    network_code, network_id = resource_manager(
+        path="/user/resource/network/virtual_network",
+        json={
+            "name":"virtual_network_test_04",
+            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "network_cidr":"192.168.0.0/16"}
+    )
+    subnet_code, subnet_id = resource_manager(
+        path="/user/resource/network/subnet",
+        json={
+            "name":"test_networksubnet_post4",
+            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "purpose":"virtual_machine",
+            "network_gw":"192.168.0.1/24",
+            "attached_network_id": network_id["id"]}
+    )
     response = api_delete(
         api_base_url,
-        f"/user/resource/network/subnet/{subnetID}",
+        f"/user/resource/network/subnet/{subnet_id["id"]}",
         headers=api_headers
     )
-    print(response.json())
     assert response.status_code == 200
 
 def test_virtualnetwork_get(api_base_url, api_headers):
