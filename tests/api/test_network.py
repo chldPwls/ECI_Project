@@ -1,6 +1,6 @@
 import requests
 from src.api.api_method import api_get, api_post, api_patch, api_delete
-
+from src.api.network_fixture import network_with_subnet, network_with_virtual_network, network_with_interface, network_with_ip
 
 
 def test_networkinterface_get(api_base_url, api_headers):
@@ -181,7 +181,7 @@ def test_ip_specific_get(network_with_ip, api_base_url, api_headers):
     )
     assert response.status_code == 200
 
-def test_ip_specific_patch(network_with_ip,  api_base_url, api_headers, network_with_interface):
+def test_ip_specific_patch(network_with_ip, api_base_url, api_headers, network_with_interface):
     interface_body = network_with_interface
     ip_body = network_with_ip
     
@@ -189,47 +189,25 @@ def test_ip_specific_patch(network_with_ip,  api_base_url, api_headers, network_
         api_base_url,
         f"/user/resource/network/public_ip/{ip_body['id']}",
         headers=api_headers,
-        json={"name": "test_ip_04_modified"}
+        json={"attached_network_interface_id": interface_body['id']}
     )
-    
-    # 교체할 네트워크 인터페이스
-    body, interface_id = resource_manager(
-        method="post",
-        path="/user/resource/network/network_interface",
-        json={
-            "name": "test_04",
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "attached_subnet_id": subnet_id,
-            "dr": False
-        }
-    )
-    # 공인 IP에 네트워크 인터페이스 연결
-    patch = api_patch(
+    assert response.status_code == 200
+
+def test_ip_specific_delete(network_with_ip, api_base_url, api_headers):
+    ip_body = network_with_ip
+
+    response = api_delete(
         api_base_url,
-        f"/user/resource/network/public_ip/{ip_id}",
-        headers=api_headers,
-        json={"attached_network_interface_id": interface_id}
+        f"/user/resource/network/public_ip/{ip_body['id']}",
+        headers=api_headers
     )
-    assert patch.status_code == 200
-    
-    # 정리: 연결 해제
-    patch_cleanup = api_patch(
-        api_base_url,
-        f"/user/resource/network/public_ip/{ip_id}",
-        headers=api_headers,
-        json={"attached_network_interface_id": None}
-    )
-    assert patch_cleanup.status_code == 200
-         
-def test_no_header(api_base_url, api_headers):
+    assert response.status_code == 200 
+
+def test_no_header(api_base_url):
     response = api_get(api_base_url, "/user/resource/network/network_interface", raise_on_error=False)
     assert response.status_code == 401
     
 def test_wrong_jsonformat(api_base_url, api_headers):
-    
-    subnet_id = ensure_subnet(api_base_url, api_headers, network_id)
-    network_id = ensure_network(api_base_url, api_headers)
-    
     response = api_post(
         api_base_url,
         "/user/resource/network/network_interface",

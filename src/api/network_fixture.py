@@ -31,8 +31,29 @@ def network_with_subnet(resource_manager):
 
 @pytest.fixture(scope="function")
 def network_with_interface(resource_manager):
-    network_body, subnet_body = network_with_subnet
-    # 3. network interface 생성
+     # 1. virtual network 생성
+    network_code, network_body = resource_manager(
+        path="/user/resource/network/virtual_network",
+        json={
+            "name": "test_virtual_network_04",
+            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "network_cidr": "192.168.0.0/16",
+        }
+    )
+    assert network_code == 200
+    # 2. subnet 생성
+    subnet_code, subnet_body = resource_manager(
+        path="/user/resource/network/subnet",
+        json={
+            "name": "test_subnet_04",
+            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "purpose": "virtual_machine",
+            "network_gw": "192.168.0.1/24",
+            "attached_network_id": network_body["id"],
+        }
+    )
+    assert subnet_code == 200
+    
     interface_code, interface_body = resource_manager(
         path="/user/resource/network/network_interface",
         json={
