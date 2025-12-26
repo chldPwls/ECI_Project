@@ -17,8 +17,10 @@ def driver():
     options.add_argument("--window-size=1400,900")
 
     driver = webdriver.Chrome(options=options)
-    yield driver
-    driver.quit()
+    try:
+        yield driver
+    finally:
+        driver.quit()
 
 @pytest.fixture(scope="session")
 def api_headers(driver):
@@ -38,11 +40,7 @@ def api_base_url():
 def resource_manager(api_base_url, api_headers):
     created_resources = []
 
-    def create(
-        path,
-        json=None,
-        params=None):
-        
+    def create(path, json=None, params=None):
         res = api_post(
             api_base_url,
             path,
