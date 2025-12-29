@@ -39,40 +39,6 @@ def api_headers(driver):
 def api_base_url():
     return BASE_URL
 
-# @pytest.fixture(scope="function")
-# def resource_manager(api_base_url, api_headers):
-#     created_resources = []
-    
-#     def create(path, json=None, params=None, raise_on_error=True):
-#         res = api_post(
-#             api_base_url,
-#             path,
-#             headers=api_headers,
-#             json=json,
-#             params=params,
-#             raise_on_error=raise_on_error   # 추가 부분
-#         )
-#         status_code = res.status_code
-#         resource_id = res.json()
-
-#         if status_code == 200 and "id" in resource_id:       # 생성이 성공한 경우에만 티어다운, 생성 안된거는 티어다운x
-#             created_resources.append((path, resource_id))
-#         return status_code, resource_id
-
-#     yield create
-
-#     for path, resource in reversed(created_resources):
-#         res = api_delete(
-#             api_base_url,
-#             f"{path}/{resource['id']}",
-#             headers=api_headers,
-#             raise_on_error=False
-#         )
-
-#         if res.status_code not in (200, 404, 409):
-#             pytest.fail(f"리소스 정리 실패: {res.text}")
-
-# 로거 설정 (팀의 설정에 따라 수준을 조정하세요)
 logger = logging.getLogger(__name__)
 
 @pytest.fixture(scope="function")
