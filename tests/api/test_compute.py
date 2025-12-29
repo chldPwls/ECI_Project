@@ -173,6 +173,14 @@ def test_vm_allocation_post_and_delete(api_base_url, api_headers, vm_post):
     alloc_del_body = alloc_del_resp.json()
     assert alloc_del_body is not None
 
+def test_cluster_list_get(api_base_url, api_headers):
+    resp = api_get(
+        api_base_url,
+        "/user/resource/compute/virtual_cluster?sort_by=created_desc&count=100",
+        headers=api_headers,
+    )
+    assert resp.status_code == 200
+
 def test_cluster_post(api_base_url, api_headers, cluster_post):
     cluster_post_resp_status = cluster_post["cluster_post_resp_status"]
     assert cluster_post_resp_status == 200
