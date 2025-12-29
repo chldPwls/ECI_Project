@@ -1,4 +1,36 @@
 import src.utils.object_utils as random
+import src.api.api_method as api
+
+def get_all_with_pagination(api_base_url, api_headers, path, count=20):
+    all_items = []
+    skip = 0
+
+    while True:
+        response = api.api_get(
+            base_url=api_base_url,
+            path=path,
+            headers=api_headers,
+            params={
+                "skip": skip,
+                "count": count,
+            },
+        )
+
+        assert response.status_code == 200, f"조회 실패: {response.status_code}"
+
+        items = response.json()
+
+        if not items:
+            break
+
+        all_items.extend(items)
+
+        if len(items) < count:
+            break
+
+        skip += count
+
+    return all_items
 
 def post_block_storage(create, return_name=False):
     payload = {
