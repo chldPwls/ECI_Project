@@ -196,9 +196,8 @@ def test_ip_specific_patch(network_with_ip, api_base_url, api_headers, network_w
         api_base_url,
         f"/user/resource/network/public_ip/{ip_body['id']}",
         headers=api_headers,
-        json={"attached_network_interface_id": None}
+        json={"attached_network_interface_id": None} # 원상복구
     )   
-    
     assert disconnect_response.status_code == 200, f"네트워크 IP 원상 복구 실패, 상태코드: {disconnect_response.status_code}"
 
 def test_ip_specific_delete(network_with_ip, api_base_url, api_headers):
@@ -212,7 +211,11 @@ def test_ip_specific_delete(network_with_ip, api_base_url, api_headers):
     assert response.status_code == 200, f"네트워크 IP 특정 삭제 실패, 상태코드: {response.status_code}"
 
 def test_no_header(api_base_url):
-    response = api_get(api_base_url, "/user/resource/network/network_interface", raise_on_error=False)
+    response = api_get(
+        api_base_url,
+        "/user/resource/network/network_interface",
+        raise_on_error=False
+    )
     assert response.status_code == 401, f"헤더 없이 성공 치명적 문제 발생, 상태코드: {response.status_code}"
 
 def test_wrong_jsonformat(resource_manager, network_with_subnet):
@@ -222,7 +225,7 @@ def test_wrong_jsonformat(resource_manager, network_with_subnet):
         path="/user/resource/network/network_interface",
         json={
             "name":"test_interface_04",
-            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0}",
+            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0}", #json포맷에 특수문자 "}" 추가
             "attached_subnet_id":subnet_body["id"],
             "dr":False},
         raise_on_error=False
@@ -237,7 +240,7 @@ def test_missing_required_field(resource_manager):
         json={
             "name":"test_interface_04",
             "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "attached_subnet_id":"",
+            "attached_subnet_id":"", # 필수 요소 누락
             "dr":False},
         raise_on_error=False
     )
@@ -250,7 +253,7 @@ def test_duplicate_name(resource_manager, network_with_subnet):
     response1_code, response1_body = resource_manager(
         path="/user/resource/network/network_interface",
         json={
-            "name":"test_04_duplicate",
+            "name":"test_04_duplicate", #이름 중복
             "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
             "attached_subnet_id": subnet_body["id"],
             "dr":False}
@@ -260,7 +263,7 @@ def test_duplicate_name(resource_manager, network_with_subnet):
     response2_code, response2_body = resource_manager(
         path="/user/resource/network/network_interface",    
         json={
-            "name":"test_04_duplicate",
+            "name":"test_04_duplicate", #이름 중복
             "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
             "attached_subnet_id": subnet_body["id"],
             "dr":False},
@@ -277,7 +280,7 @@ def test_ip_format(resource_manager, network_with_subnet):
             "name":"test_ip_format_04",
             "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
             "attached_subnet_id": subnet_body["id"],
-            "ip":"999.999.999.999",
+            "ip":"999.999.999.999", # ip format 이상한 거 기입
             "dr": False
             },
         raise_on_error=False
@@ -320,7 +323,7 @@ def test_xss_attack_check(api_base_url, api_headers, resource_manager, network_w
     )
     assert response.status_code == 200
     body = response.json()
-    assert "<script>alert('XSS')</script>" not in body["name"], "XSS 취약점 존재"
+    assert "<script>alert('XSS')</script>" not in body["name"], "XSS 취약점 존재" #그대로 이름으로 바꾸면 xss 공격에 취약함
     
 def test_virtual_network_firewall(network_with_virtual_network, api_base_url, api_headers):
     network_body = network_with_virtual_network
@@ -328,15 +331,15 @@ def test_virtual_network_firewall(network_with_virtual_network, api_base_url, ap
         api_base_url,
         f"/user/resource/network/virtual_network/{network_body['id']}",
         headers=api_headers,
-        json={"firewall_rules":[{"proto":"TCP","source":"192.168.0.0/16","destination":"192.168.0.0/16","action":"ACCEPT"}]}
+        json={"firewall_rules":[{"proto":"TCP","source":"192.168.0.0/16","destination":"192.168.0.0/16","action":"ACCEPT"}]} #방화벽 설정 추가 (patch로만 가능)
     )
     assert response.status_code == 200, f"방화벽 규칙 설정 실패, 상태코드: {response.status_code}"
     get = api_get(
         api_base_url,
         f"/user/resource/network/virtual_network/{network_body['id']}",
         headers=api_headers
-    )
-    body = get.json()
+    ) # get으로 추가된 방화벽 설정 확인
+    body = get.json() 
     rule = body["firewall_rules"][0]
     
     assert rule["proto"] == "TCP", f"방화벽 규칙이 올바르게 설정되지 않음"
@@ -361,7 +364,7 @@ def test_virtual_network_firewall_sequence(network_with_virtual_network, api_bas
         "comment": ""
     }
 
-    # 1️⃣ A → B 순서로 설정
+    #A → B 순서로 설정
     res1 = api_patch(
         api_base_url,
         f"/user/resource/network/virtual_network/{network_body['id']}",
@@ -370,7 +373,7 @@ def test_virtual_network_firewall_sequence(network_with_virtual_network, api_bas
     )
     assert res1.status_code == 200, f"방화벽 설정 실패 {res1.status_code}"
 
-    # 2️⃣ GET → A, B 확인
+    #GET → A, B 확인
     get1 = api_get(
         api_base_url,
         f"/user/resource/network/virtual_network/{network_body['id']}",
@@ -381,7 +384,7 @@ def test_virtual_network_firewall_sequence(network_with_virtual_network, api_bas
     assert rules1[0]["proto"] == "ALL"
     assert rules1[1]["proto"] == "TCP"
 
-    # 3️⃣ B → A 순서로 변경
+    #B → A 순서로 변경
     res2 = api_patch(
         api_base_url,
         f"/user/resource/network/virtual_network/{network_body['id']}",
@@ -390,7 +393,7 @@ def test_virtual_network_firewall_sequence(network_with_virtual_network, api_bas
     )
     assert res2.status_code == 200, f"방화벽 설정 실패 {res2.status_code}"
 
-    # 4️⃣ GET → B, A 확인
+    # GET → B, A 확인
     get2 = api_get(
         api_base_url,
         f"/user/resource/network/virtual_network/{network_body['id']}",
@@ -409,7 +412,7 @@ def test_virtual_network_firewall_delete(network_with_virtual_network, api_base_
         f"/user/resource/network/virtual_network/{network_body['id']}",
         headers=api_headers,
         json={"firewall_rules":[{"proto":"ALL","source":"192.168.0.0/16","destination":"192.168.0.0/16","action":"ACCEPT"},{"proto":"TCP","source":"192.168.0.0/16","destination":"192.168.0.0/16","port": None,"port_end": None,"action":"ACCEPT","comment":""}]}
-    )
+    ) # 방화벽 규칙 설정
     assert response1.status_code ==200, f"방화벽 규칙 생성 실패, 상태코드: {response1.status_code}"
     
     response1 = api_patch(
@@ -417,6 +420,6 @@ def test_virtual_network_firewall_delete(network_with_virtual_network, api_base_
         f"/user/resource/network/virtual_network/{network_body['id']}",
         headers=api_headers,
         json={"firewall_rules": []}
-    )
+    ) # 방화벽 규칙 삭제
     assert response1.status_code ==200, f"방화벽 규칙 삭제 실패, 상태코드: {response1.status_code}"
     

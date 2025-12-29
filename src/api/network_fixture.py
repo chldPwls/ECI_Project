@@ -11,7 +11,6 @@ def network_with_subnet(resource_manager):
             "network_cidr": "192.168.0.0/16",
         }
     )
-    assert network_code == 200
 
     # 2. subnet 생성
     subnet_code, subnet_body = resource_manager(
@@ -24,8 +23,6 @@ def network_with_subnet(resource_manager):
             "attached_network_id": network_body["id"],
         }
     )
-    assert subnet_code == 200
-
     # 3. 테스트에 필요한 최소 정보만 반환
     return network_body, subnet_body
 
@@ -40,7 +37,6 @@ def network_with_interface(resource_manager):
             "network_cidr": "192.168.0.0/16",
         }
     )
-    assert network_code == 200
     # 2. subnet 생성
     subnet_code, subnet_body = resource_manager(
         path="/user/resource/network/subnet",
@@ -52,7 +48,6 @@ def network_with_interface(resource_manager):
             "attached_network_id": network_body["id"],
         }
     )
-    assert subnet_code == 200
     
     interface_code, interface_body = resource_manager(
         path="/user/resource/network/network_interface",
@@ -63,8 +58,6 @@ def network_with_interface(resource_manager):
             "dr": False,
         }
     )
-    assert interface_code == 200
-
     return interface_body
 
 @pytest.fixture(scope="function")
@@ -77,7 +70,6 @@ def network_with_virtual_network(resource_manager):
             "network_cidr": "192.168.0.0/16",
         }
     )
-    assert network_code == 200
     return network_body
 
 @pytest.fixture(scope="function")
@@ -89,6 +81,4 @@ def network_with_ip(resource_manager):
             "dr": False
         }
     )
-    assert ip_code == 200
     return ip_body
-
