@@ -29,7 +29,6 @@ def api_headers(driver):
         "Host": "portal.gov.elice.cloud"
     }
 
-
 @pytest.fixture(scope="session")
 def api_base_url():
     return BASE_URL
@@ -37,21 +36,23 @@ def api_base_url():
 @pytest.fixture(scope="function")
 def resource_manager(api_base_url, api_headers):
     created_resources = []
-
-    def create(path,json=None,params=None):
+    
+    def create(path, json=None, params=None):
         res = api_post(
             api_base_url,
             path,
             headers=api_headers,
             json=json,
-            params=params
+            params=params,
+            raise_on_error=True,   # 추가 부분
         )
-        assert res.status_code == 200, f"실패: {res.text}"
-
         status_code = res.status_code
         resource_id = res.json()
+        
+        assert res.status_code == 200, f"실패: {res.text}" #수정 부분
 
-        created_resources.append((path, resource_id))
+        if status_code == 200 and "id" in resource_id:       # 생성이 성공한 경우에만 티어다운, 생성 안된거는 티어다운x
+            created_resources.append((path, resource_id))
         return status_code, resource_id
 
     yield create
