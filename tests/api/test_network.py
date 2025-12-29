@@ -94,7 +94,6 @@ def test_networksubnet_specific_patch(api_base_url, api_headers, network_with_su
     )
     assert response.status_code == 200
 
-    
 def test_networksubnet_specific_delete(api_base_url, api_headers, network_with_subnet):
     network_body, subnet_body = network_with_subnet
 
@@ -216,7 +215,7 @@ def test_no_header(api_base_url):
     response = api_get(api_base_url, "/user/resource/network/network_interface", raise_on_error=False)
     assert response.status_code == 401
 
-def test_wrong_jsonformat(resource_manager, network_with_subnet, raise_on_error=False):
+def test_wrong_jsonformat(resource_manager, network_with_subnet):
     network_body, subnet_body = network_with_subnet
     
     interface_code, interface_body = resource_manager(
@@ -225,12 +224,13 @@ def test_wrong_jsonformat(resource_manager, network_with_subnet, raise_on_error=
             "name":"test_interface_04",
             "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0}",
             "attached_subnet_id":subnet_body["id"],
-            "dr":False}
+            "dr":False},
+        raise_on_error=False
     )
     
     assert interface_code == 422
     
-def test_missing_required_field(resource_manager, raise_on_error=False):
+def test_missing_required_field(resource_manager):
     
     interface_code, interface_body = resource_manager(
         path="/user/resource/network/network_interface",    
@@ -238,7 +238,8 @@ def test_missing_required_field(resource_manager, raise_on_error=False):
             "name":"test_interface_04",
             "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
             "attached_subnet_id":"",
-            "dr":False}
+            "dr":False},
+        raise_on_error=False
     )
     assert interface_code == 422
     
@@ -262,7 +263,8 @@ def test_duplicate_name(resource_manager, network_with_subnet):
             "name":"test_04_duplicate",
             "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
             "attached_subnet_id": subnet_body["id"],
-            "dr":False}
+            "dr":False},
+        raise_on_error=False
     )
     assert response2_code == 409
 
@@ -282,4 +284,98 @@ def test_ip_format(resource_manager, network_with_subnet):
     print(ip_code)
     print(ip_body)
     
+def test_unnecessary_field(resource_manager, network_with_subnet):
+    network_body, subnet_body = network_with_subnet
+    
+    interface_code, interface_body = resource_manager(
+        path="/user/resource/network/network_interface",
+        json={
+            "name":"test_interface_04",
+            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "attached_subnet_id":subnet_body["id"],
+            "dr":False,
+            "unknown_field": "value"  # 불필요한 필드 추가
+        },
+        raise_on_error=False
+    )
+    assert interface_code == 400   
+     
+def test_xss_attack_check(api_base_url, api_headers, resource_manager, network_with_subnet):
+    network_body, subnet_body = network_with_subnet
+
+    interface_code, interface_body = resource_manager(
+        path="/user/resource/network/network_interface",
+        json={
+            "name":"<script>alert('XSS')</script>", # XSS 공격 시도
+            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "attached_subnet_id":subnet_body["id"],
+            "dr":False}
+    )
+    assert interface_code == 200
+    
+    response = api_get(
+        api_base_url,
+        f"/user/resource/network/network_interface/{interface_body['id']}",
+        headers=api_headers,     
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert "<script>alert('XSS')</script>" not in body["name"], "XSS 취약점 존재"
+    
+def test_virtual_network_firewall(network_with_virtual_network, api_base_url, api_headers):
+    network_body = network_with_virtual_network
+    response = api_patch(
+        api_base_url,
+        f"/user/resource/network/virtual_network/{network_body['id']}",
+        headers=api_headers,
+        json={"firewall_rules":[{"proto":"TCP","source":"192.168.0.0/16","destination":"192.168.0.0/16","action":"ACCEPT"}]}
+    )
+    assert response.status_code == 200
+    get = api_get(
+        api_base_url,
+        f"/user/resource/network/virtual_network/{network_body['id']}",
+        headers=api_headers
+    )
+    body = get.json()
+    rule = body["firewall_rules"][0]
+    assert rule["proto"] == "TCP", "방화벽 규칙이 올바르게 설정되지 않음"
+    
+def test_virtual_network_firewall_sequence(network_with_virtual_network, api_base_url, api_headers):
+    network_body = network_with_virtual_network
+    response1 = api_patch(
+        api_base_url,
+        f"/user/resource/network/virtual_network/{network_body['id']}",
+        headers=api_headers,
+        json={"firewall_rules":[{"proto":"ALL","source":"192.168.0.0/16","destination":"192.168.0.0/16","action":"ACCEPT"},{"proto":"TCP","source":"192.168.0.0/16","destination":"192.168.0.0/16","port": None,"port_end": None,"action":"ACCEPT","comment":""}]}
+    )
+    response1body = response1.json()
+    assert response1body["firewall_rules"][0] == [{"proto":"ALL","source":"192.168.0.0/16","destination":"192.168.0.0/16","action":"ACCEPT"}]
+    rule1 = response1body["firewall_rules"][0]
+    response2 = api_patch(
+        api_base_url,
+        f"/user/resource/network/virtual_network/{network_body['id']}",
+        headers=api_headers,
+        json={"firewall_rules":[{"proto":"TCP","source":"192.168.0.0/16","destination":"192.168.0.0/16","port": None,"port_end": None,"action":"ACCEPT","comment":""},{"proto":"ALL","source":"192.168.0.0/16","destination":"192.168.0.0/16","action":"ACCEPT"}]}
+    )
+    response2body = response2.json()
+    rule2 = response2body["firewall_rules"][1]
+    assert rule1["proto"] == "ALL" and rule2["proto"] == "ALL"
+    
+def test_virtual_network_firewall_delete(network_with_virtual_network, api_base_url, api_headers):
+    network_body = network_with_virtual_network
+    response1 = api_patch(
+        api_base_url,
+        f"/user/resource/network/virtual_network/{network_body['id']}",
+        headers=api_headers,
+        json={"firewall_rules":[{"proto":"ALL","source":"192.168.0.0/16","destination":"192.168.0.0/16","action":"ACCEPT"},{"proto":"TCP","source":"192.168.0.0/16","destination":"192.168.0.0/16","port": None,"port_end": None,"action":"ACCEPT","comment":""}]}
+    )
+    assert response1.status_code ==200
+    
+    response1 = api_patch(
+        api_base_url,
+        f"/user/resource/network/virtual_network/{network_body['id']}",
+        headers=api_headers,
+        json={"firewall_rules": ""}
+    )
+    assert response1.status_code ==200
     

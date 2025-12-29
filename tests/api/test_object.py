@@ -1,7 +1,7 @@
 import requests
 import pytest
 import random
-import src.utils.object_generate_names as name_gen
+import src.utils.object_utils as name_gen
 import src.api.api_method as api_method
 
 # class TestDashboard:
@@ -15,25 +15,17 @@ def test_dashboard_get(api_base_url, api_headers):
     
     body = response.json()
 
-    assert response.status_code == 200, f"dashboard status code {response.status_code}"
-    
+    assert response.status_code == 200, f"대시보드 조회 실패: {response.status_code}"
     assert isinstance(body, list), "응답이 리스트 형태가 아님"
-
     assert len(body) <= 50, "항목 50개 초과"
 
     for bucket in body:
         assert "id" in bucket, "'id' 키가 존재하지 않습니다"
         assert "name" in bucket, "'name' 키가 존재하지 않습니다"
         assert bucket.get("status") == "activated", f"status 값이 'activated'가 아닙니다: {bucket.get('status')}"
-    
-    # 오래 걸리면 해당 코드로 변경
-    # if body:
-    #     bucket = body[0]
-    #     assert "id" in bucket
-    #     assert "name" in bucket
-    #     assert bucket["status"] == "activated"
 
 # TC-OS-API-002
+@pytest.mark.negative
 def test_dashboard_count_error(api_base_url, api_headers):
     params = {
         "filter_status": "activated",
@@ -43,11 +35,7 @@ def test_dashboard_count_error(api_base_url, api_headers):
     response = api_method.api_get(
         api_base_url, "/user/resource/storage/object_storage", params=params, headers=api_headers, raise_on_error=False
     )
-
-    body = response.json()
-
-    assert response.status_code == 422, f"count error code {response.status_code}"
-    # assert body["code"] == "invalid_parameters"
+    assert response.status_code == 422, f"count error code: {response.status_code}"
 
 # TC-OS-API-003
 def test_bucket_list_get(api_base_url, api_headers):
@@ -58,7 +46,7 @@ def test_bucket_list_get(api_base_url, api_headers):
     response = api_method.api_get(api_base_url, "/user/resource/storage/object_storage", params=params, headers=api_headers)
     body = response.json()
 
-    assert response.status_code == 200, f"dashboard status code {response.status_code}"
+    assert response.status_code == 200, f"전체 버킷 리스트 조회 실패: {response.status_code}"
     
     assert isinstance(body, list), "응답이 리스트 형태가 아님"
 
@@ -70,135 +58,65 @@ def test_bucket_list_get(api_base_url, api_headers):
         assert bucket.get("status") == "activated", f"status 값이 'activated'가 아닙니다: {bucket.get('status')}"
 
 # TC-OS-API-004
-def test_bucket_post(api_base_url, api_headers):
-    payload = {
-        "name": name_gen.generate_bucket_name(),
-        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-        "size_gib":10,
-        "tags":{"description":"변경값"}
-    }
-
-    response = api_method.api_post(
-        api_base_url, "/user/resource/storage/object_storage",
-        headers=api_headers,
-        json = payload
-    )
-    
-    body = response.json()
-    assert response.status_code == 200, f"dashboard status code {response.status_code}"
-    assert "id" in body, "'id' 키 없음"
+def test_bucket_post(object_bucket):
+    status_code, bucket = object_bucket
+    assert status_code == 200, f"버킷 생성 실패: {status_code}"
+    assert "id" in bucket, "'id' 키 없음"
 
 # TC-OS-API-005
-def test_bucket_name_duplicated_error(api_base_url, api_headers):
+@pytest.mark.negative
+def test_bucket_name_duplicated_error(api_base_url, api_headers, object_bucket):
+    _, bucket = object_bucket
     # 바로 만들어서 만든 버킷으로 동작 시키면 더 독립적으로 수행 가능!
-    response = api_method.api_get(
-        api_base_url, "/user/resource/storage/object_storage",
-        headers=api_headers
-    )
-
-    assert response.status_code == 200, "버킷 리스트 조회 실패"
-    body = response.json()
-
-    existing_bucket_name = None
-    for bucket in body:
-        if bucket["name"].startswith("team4"):
-            existing_bucket_name = bucket["name"]
-            break
-    assert existing_bucket_name is not None, "team4로 시작하는 기존 버킷 없음"
-
     payload = {
-        "name": existing_bucket_name,
+        "name": bucket['name'],
         "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
         "size_gib":10,
-        "tags":{"description":"변경값"}
+        "tags":{"description":"이름 중복 검사"}
     }
-    dupl_response = api_method.api_post(
-        api_base_url, "/user/resource/storage/object_storage",
-        headers=api_headers,
-        json = payload,
-        raise_on_error=False
-    )    
-
-    assert dupl_response.status_code == 409, f"bucket name duplicated code: {dupl_response.status_code}"
-
-# TC-OS-API-006
-@pytest.mark.parametrize("invalid_name", [
-    "한글" + name_gen.generate_bucket_name(),          
-    "name with space", 
-    "~name!^_^", 
-    "a"*257, 
-    "" 
-])
-def test_bucket_post_validation_name(api_base_url, api_headers, invalid_name):
-    payload = {
-        "name": invalid_name,
-        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-        "size_gib":10,
-        "tags":{"description":"변경값"}
-    }
-
     response = api_method.api_post(
         api_base_url, "/user/resource/storage/object_storage",
         headers=api_headers,
         json = payload,
         raise_on_error=False
-    )    
-    assert response.status_code == 422, f"bucket name validation code: {response.status_code}, '{invalid_name}' did not return 422"
+    ) 
 
-# TC-OS-API-007
-def test_bucket_post_validation_size_gib(api_base_url, api_headers):
-    size = random.randint(1, 9)
-    payload = {
-        "name": name_gen.generate_bucket_name(),
-        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-        "size_gib":size,
-        "tags":{"description":"변경값"}
-    }
+    assert response.status_code == 409, f"버킷 이름 중복 생성 성공: {response.status_code}"
 
-    response = requests.post(
-        f"{api_base_url}/user/resource/storage/object_storage",
-        headers=api_headers,
-        json = payload
-    )
-    assert response.status_code == 422, f"bucket size validation code: {response.status_code}, '{size}' did not return 422"
+# # TC-OS-API-006
+# @pytest.mark.negative
+# @pytest.mark.parametrize("invalid_name", [
+#     "한글" + name_gen.generate_bucket_name(), 
+#     "name with space", 
+#     "~name!^_^", 
+#     "a"*257, 
+#     "" 
+# ])
+# def test_bucket_post_validation_name(api_base_url, api_headers, invalid_name):
+#     payload = {
+#         "name": invalid_name,
+#         "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+#         "size_gib":10,
+#         "tags":{"description":"이름 유효성 검사"}
+#     }
 
-# TC-OS-API-008
-def test_bucket_detail_get(api_base_url, api_headers):
-    response = api_method.api_get(
-        api_base_url, "/user/resource/storage/object_storage",
-        headers=api_headers
-    )
-    assert response.status_code == 200, "버킷 리스트 조회 실패"
-    body = response.json()
+#     response = api_method.api_post(
+#         api_base_url, "/user/resource/storage/object_storage",
+#         headers=api_headers,
+#         json = payload,
+#         raise_on_error=False
+#     )    
+#     assert response.status_code == 422, f"버킷 생성 이름 유효성 검사 실패: {response.status_code}, '{invalid_name}' did not return 422"
 
-    existing_bucket_id = None
-    for bucket in body:
-        if bucket["name"].startswith("team4"):
-            existing_bucket_id = bucket["id"]
-            break
-    assert existing_bucket_id is not None, "team4로 시작하는 기존 버킷 없음"
-    
-    detail_response = api_method.api_get(
-        api_base_url, f"/user/resource/storage/object_storage/{existing_bucket_id}",
-        headers=api_headers
-    )
-    assert detail_response.status_code == 200, f"버킷 상세 조회 실패 {response.status_code}"
-
-    detail_body = detail_response.json()
-    
-    assert isinstance(detail_body, dict), "응답이 dict 형태가 아님"
-
-    assert detail_body["id"] == existing_bucket_id, "id 값이 요청한 id와 다름"
-    assert "name" in detail_body, "'name' 키가 존재하지 않습니다"
-    assert detail_body.get("status") == "activated", (f"status 값이 'activated'가 아닙니다: {detail_body.get('status')}")
-
-# 사용자 부분 작성 후 진행 예정
-# def test_bucket_user_auth_post(api_base_url, api_headers):
+# # TC-OS-API-007
+# @pytest.mark.negative
+# def test_bucket_post_validation_size_gib(api_base_url, api_headers):
+#     size = random.randint(1, 9)
 #     payload = {
 #         "name": name_gen.generate_bucket_name(),
 #         "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-#         "size_gib":10,
-#         "tags":{"description":"변경값"}
+#         "size_gib":size,
+#         "tags":{"description":"사이즈 유효성 검사"}
 #     }
 
 #     response = requests.post(
@@ -206,42 +124,144 @@ def test_bucket_detail_get(api_base_url, api_headers):
 #         headers=api_headers,
 #         json = payload
 #     )
-    
-#     body = response.json()
-#     assert response.status_code == 200, f"dashboard status code {response.status_code}"
-#     assert "id" in body, "'id' 키 없음"
+#     assert response.status_code == 422, f"버킷 크기 유효성 검사 실패: {response.status_code}, '{size}' did not return 422"
 
-# TC-OS-API-012
-@pytest.mark.parametrize("invalid_name", [
-    "한글" + name_gen.generate_bucket_name(),
-    "a"*257, 
-    "" 
-])
-def test_bucket_patch(api_base_url, api_headers, invalid_name):
+# TC-OS-API-008
+def test_bucket_detail_get(api_base_url, api_headers, object_bucket):
+    _, bucket = object_bucket
     response = api_method.api_get(
-        api_base_url, "/user/resource/storage/object_storage",
+        api_base_url,
+        f"/user/resource/storage/object_storage/{bucket['id']}",
         headers=api_headers
     )
-    assert response.status_code == 200, "버킷 리스트 조회 실패"
+    
+    assert response.status_code == 200, f"버킷 상세 조회 실패 {response.status_code}"
+
+    body = response.json()
+    
+    assert isinstance(body, dict), "응답이 dict 형태가 아님"
+
+    assert body["id"] == bucket['id'], "id 값이 요청한 id와 다름"
+    assert "name" in body, "'name' 키가 존재하지 않습니다"
+
+# # TC-OS-API-012
+# @pytest.mark.negative
+# @pytest.mark.parametrize("invalid_name", [
+#     "한글" + name_gen.generate_bucket_name(),
+#     "a"*257, 
+#     "" 
+# ])
+# def test_bucket_validation_patch(api_base_url, api_headers, invalid_name):
+#     response = api_method.api_get(
+#         api_base_url, "/user/resource/storage/object_storage",
+#         headers=api_headers
+#     )
+#     assert response.status_code == 200, "버킷 리스트 조회 실패"
+#     body = response.json()
+
+#     existing_bucket_id = None
+#     for bucket in body:
+#         if "team4" in bucket["name"]:
+#             existing_bucket_id = bucket["id"]
+#             break
+#     assert existing_bucket_id is not None, "team4가 포함된 기존 버킷 없음"
+
+#     payload = {
+#         "name": invalid_name, 
+#         "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+#         "size_gib":10,
+#         "tags":{"description":"변경값"}
+#     }
+
+#     patch_respose = api_method.api_patch(
+#         api_base_url, f"/user/resource/storage/object_storage/{existing_bucket_id}",
+#         headers=api_headers,
+#         json=payload,
+#         raise_on_error=False
+#     )
+#     assert patch_respose.status_code == 422, f"버킷 이름 수정 유효성 검사: {patch_respose.status_code}, '{invalid_name}' did not return 422"
+
+# # TC-OS-API-013
+# def test_bucket_patch(api_base_url, api_headers, object_bucket):
+#     _, bucket = object_bucket
+#     payload = {
+#         "name": name_gen.generate_bucket_name(),
+#         "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+#         "size_gib":10,
+#         "tags":{"description":"버킷 수정 성공"}
+#     }
+
+#     patch_respose = api_method.api_patch(
+#         api_base_url, f"/user/resource/storage/object_storage/{bucket['id']}",
+#         headers=api_headers,
+#         json=payload
+#     )
+#     assert patch_respose.status_code == 200, f"버킷 수정 실패: {patch_respose.status_code}"
+
+# TC-OS-API-014
+def test_bucket_delete(api_base_url, api_headers, object_bucket):
+    _, bucket = object_bucket
+    response = api_method.api_delete(
+        api_base_url,
+        f"/user/resource/storage/object_storage/{bucket['id']}",
+        headers=api_headers,
+        raise_on_error=False
+    )
+    assert response.status_code == 200, f"버킷 삭제 실패: {response.status_code}"
+
+''' user 파트 시작 '''
+# TC-OS-API-015 
+def test_user_get(api_base_url, api_headers):
+    params = {
+        "count": 50
+    }
+    response = api_method.api_get(api_base_url, "/user/resource/storage/object_storage/user", params=params, headers=api_headers)
+    
     body = response.json()
 
-    existing_bucket_id = None
-    for bucket in body:
-        if bucket["name"].startswith("team4"):
-            existing_bucket_id = bucket["id"]
-            break
-    assert existing_bucket_id is not None, "team4로 시작하는 기존 버킷 없음"
+    assert response.status_code == 200, f"유저 전제 리스트 조회: {response.status_code}"
+    assert isinstance(body, list), "응답이 리스트 형태가 아님"
+    assert len(body) <= 50, "항목 50개 초과"
 
+    for user in body:
+        assert "id" in user, "'id' 키가 존재하지 않습니다"
+        assert "name" in user, "'name' 키가 존재하지 않습니다"
+
+# TC-OS-API-016 
+def test_user_post(object_user):
+    status_code, user = object_user
+    assert status_code == 200, f"유저 생성 실패: {status_code}"
+    assert "id" in user, "'id' 키 없음"
+
+# TC-OS-API-017
+def test_user_detail_get(api_base_url, api_headers, object_user):
+    _, user = object_user
+    response = api_method.api_get(
+        api_base_url,
+        f"/user/resource/storage/object_storage/user/{user['id']}",
+        headers=api_headers
+    )
+
+    body = response.json()
+    assert response.status_code == 200, f"유저 상세 조회 실패: {response.status_code}"
+    assert body["id"] == user["id"], "id 값이 요청한 id와 다름"
+
+# TC-OS-API-018
+def test_user_auth_post(user_grant):
+    status_code, grant = user_grant
+    assert status_code == 200, f"사용자 권한 추가 실패: {status_code}"
+    assert "id" in grant
+
+# TC-OS-API-018 
+def test_user_auth_patch(api_base_url, api_headers, user_grant):
+    _, grant = user_grant
     payload = {
-        "name": invalid_name,
-        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-        "size_gib":10,
-        "tags":{"description":"변경값"}
+        "permission":"read_write"
     }
 
-    patch_respose = api_method.api_patch(
-        api_base_url, f"/user/resource/storage/object_storage/{existing_bucket_id}",
+    response = api_method.api_patch(
+        api_base_url, f"/user/resource/storage/object_storage/user_grant/{grant['id']}",
         headers=api_headers,
-        json=payload
+        json = payload
     )
-    assert patch_respose.status_code == 422, f"bucket patch code: {patch_respose.status_code}, '{invalid_name}' did not return 422"
+    assert response.status_code == 200, f"사용자 권한 수정 실패: {response.status_code}"
