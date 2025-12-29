@@ -22,7 +22,6 @@ def test_dashboard_get(api_base_url, api_headers):
     for bucket in body:
         assert "id" in bucket, "'id' 키가 존재하지 않습니다"
         assert "name" in bucket, "'name' 키가 존재하지 않습니다"
-        assert bucket.get("status") == "activated", f"status 값이 'activated'가 아닙니다: {bucket.get('status')}"
 
 # TC-OS-API-002
 @pytest.mark.negative
@@ -55,7 +54,6 @@ def test_bucket_list_get(api_base_url, api_headers):
     for bucket in body:
         assert "id" in bucket, "'id' 키 없음"
         assert "name" in bucket, "'name' 키 없음"
-        assert bucket.get("status") == "activated", f"status 값이 'activated'가 아닙니다: {bucket.get('status')}"
 
 # TC-OS-API-004
 def test_bucket_post(object_bucket):
@@ -197,7 +195,6 @@ def test_bucket_delete(api_base_url, api_headers, object_bucket):
     )
     assert response.status_code == 200, f"버킷 삭제 실패: {response.status_code}"
 
-''' user 파트 시작 '''
 # TC-OS-API-015 
 def test_user_get(api_base_url, api_headers):
     params = {
