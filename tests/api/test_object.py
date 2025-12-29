@@ -1,10 +1,8 @@
-import requests
 import pytest
 import random
 from src.utils.object_utils import *
 import src.api.api_method as api_method
 
-# class TestDashboard:
 # TC-OS-API-001
 def test_dashboard_get(api_base_url, api_headers):
     params = {
@@ -69,7 +67,6 @@ def test_bucket_post(object_bucket):
 @pytest.mark.negative
 def test_bucket_name_duplicated_error(api_base_url, api_headers, object_bucket):
     _, bucket = object_bucket
-    # 바로 만들어서 만든 버킷으로 동작 시키면 더 독립적으로 수행 가능!
     payload = {
         "name": bucket['name'],
         "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
