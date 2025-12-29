@@ -1,7 +1,6 @@
 import os
 import time
 import jwt
-
 from src.pages.login_page import login_and_fetch_token
 
 TOKEN_FILE = "token.txt"
