@@ -1,6 +1,5 @@
 # root/src/api/object_fixture.py
 import pytest
-import src.utils.object_utils as name_gen
 from src.utils.object_utils import *
 
 # OBJECT_PATH = "/user/resource/storage/object_storage"
@@ -9,7 +8,7 @@ from src.utils.object_utils import *
 
 @pytest.fixture(scope="function")
 def object_bucket(resource_manager):
-    bucket_name = name_gen.generate_bucket_name()
+    bucket_name = generate_bucket_name()
     status, bucket = resource_manager(
         path = "/user/resource/storage/object_storage",
         json = {
@@ -28,7 +27,7 @@ def object_user(resource_manager, api_base_url, api_headers):
         path = "/user/resource/storage/object_storage/user",
         json = {
             "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "name": name_gen.generate_user_name(),
+            "name": generate_user_name(),
             "tags": {"team": "user-4team4"}
         }
     )
@@ -38,14 +37,14 @@ def object_user(resource_manager, api_base_url, api_headers):
 
 @pytest.fixture(scope="function")
 def user_grant(resource_manager, api_base_url, api_headers):
-    bucket_name = name_gen.generate_bucket_name()
+    bucket_name = generate_bucket_name()
     _, bucket = resource_manager(
         path = "/user/resource/storage/object_storage",
         json = {
             "name": bucket_name,
             "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
             "size_gib": 10,
-            "tags": {"description": "pytest bucket"}
+            "tags": {"description": "team4 bucket"}
         }
     )
 
@@ -53,7 +52,7 @@ def user_grant(resource_manager, api_base_url, api_headers):
         path = "/user/resource/storage/object_storage/user",
         json = {
             "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "name": name_gen.generate_user_name(),
+            "name": generate_user_name(),
             "tags": {"team": "user-4team4"}
         }
     )
