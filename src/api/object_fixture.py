@@ -2,10 +2,6 @@
 import pytest
 from src.utils.object_utils import *
 
-# OBJECT_PATH = "/user/resource/storage/object_storage"
-# USER_PATH = "/user/resource/storage/object_storage/user"
-# GRANT_PATH = "/user/resource/storage/object_storage/user_grant"
-
 @pytest.fixture(scope="function")
 def object_bucket(resource_manager):
     bucket_name = generate_bucket_name()

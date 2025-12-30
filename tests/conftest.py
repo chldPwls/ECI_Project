@@ -1,10 +1,10 @@
 import pytest
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
-from src.api.api_method import api_get, api_post, api_patch, api_delete
+from src.api.api_method import *
 import time
 import logging
-from scripts.get_token import get_valid_token
+from src.auth.get_token import get_valid_token
 from src.api.object_fixture import *
 from src.utils.object_utils import *
 
@@ -13,7 +13,7 @@ BASE_URL = "https://portal.gov.elice.cloud/api"
 @pytest.fixture(scope="session")
 def driver():
     options = Options()
-    # options.add_argument("--headless=new")
+    options.add_argument("--headless=new")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--window-size=1400,900")
@@ -60,7 +60,6 @@ def resource_manager(api_base_url, api_headers):
 
     yield create
 
-    # --- 티어다운(Teardown) Silent 버전 ---
     for path, resource in reversed(created_resources):
         max_retries = 3
         retry_count = 0
