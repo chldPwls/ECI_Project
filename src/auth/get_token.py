@@ -9,9 +9,8 @@ def is_token_valid(token: str) -> bool:
     try:
         decoded = jwt.decode(token, options={"verify_signature": False, "verify_exp": False})
         exp = decoded.get("exp")
-        # SAFETY_MARGIN = 60  # seconds 1~2분전 토큰 미리 폐기
-        # return exp is not None and exp > time.time() + SAFETY_MARGIN
-        return exp is not None and exp > time.time()
+        SAFETY_MARGIN = 120  # 2분전 토큰 폐기
+        return exp is not None and exp > time.time() + SAFETY_MARGIN
     except Exception:
         return False
 
@@ -36,3 +35,4 @@ def get_valid_token(driver) -> str:
         raise RuntimeError("토큰 재발급 실패")
     save_token(token)
     return token
+

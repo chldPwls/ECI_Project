@@ -1,5 +1,3 @@
-import pytest
-from datetime import datetime
 import random
 import string
 import time
@@ -51,7 +49,7 @@ def wait_until_grant_activated(grant_id, api_base_url, api_headers, timeout=20):
     return False
 
 def negative_post_cleanup(api_base_url, path, api_headers, json_data):
-    # 1. POST 요청 (실패를 예상하므로 raise_on_error=False)
+    # POST 요청
     response = api_method.api_post(
         api_base_url, 
         path, 
@@ -60,12 +58,11 @@ def negative_post_cleanup(api_base_url, path, api_headers, json_data):
         raise_on_error=False
     )
     
-    # 2. 만약 200 OK가 나왔다면 (네거티브 테스트인데 성공해버린 경우)
+    # 만약 200 OK (네거티브 테스트인데 성공해버린 경우)
     if response.status_code == 200:
         try:
             resource_id = response.json().get("id")
             if resource_id:
-                # 생성된 리소스를 즉시 삭제
                 api_method.api_delete(
                     api_base_url, 
                     f"{path}/{resource_id}", 
