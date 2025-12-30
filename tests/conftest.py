@@ -8,9 +8,7 @@ from scripts.get_token import get_valid_token
 from src.api.object_fixture import *
 from src.utils.object_utils import *
 
-
 BASE_URL = "https://portal.gov.elice.cloud/api"
-
 
 @pytest.fixture(scope="session")
 def driver():
