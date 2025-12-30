@@ -146,7 +146,9 @@ def test_bucket_detail_get(api_base_url, api_headers, object_bucket):
 # TC-OS-API-012
 @pytest.mark.negative
 @pytest.mark.parametrize("invalid_name", [
-    "한글" + generate_bucket_name(),
+    "수정 테스트" + generate_bucket_name(),
+    "with   space", 
+    "=:) name!^_^", 
     "a"*257, 
     "" 
 ])
