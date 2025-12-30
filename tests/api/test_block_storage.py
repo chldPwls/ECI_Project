@@ -1,7 +1,9 @@
 import requests
 import src.utils.object_utils as random
 import src.api.api_method as api
-from src.api.block_storage_fixture import get_all_with_pagination, post_block_storage, post_snapshot, post_snapshot_scheduler
+from src.api.block_storage_fixture import *
+
+# get_all_with_pagination, post_block_storage, post_snapshot, post_snapshot_scheduler
 
 #TC-BS-API-001
 def test_block_storage_get_all(api_base_url, api_headers):
@@ -13,8 +15,8 @@ def test_block_storage_get_all(api_base_url, api_headers):
     assert isinstance(items, list)
 
 #TC-BS-API-002
-def test_block_storage_post(resource_manager):
-    status, block_id, _ = post_block_storage(resource_manager)
+def test_block_storage_post(post_block_storage):
+    status, block_id, _ = post_block_storage
     assert block_id and status == 200, f"블록 스토리지 생성 실패:{status}"
 
 #TC-BS-API-003
@@ -58,8 +60,8 @@ def test_block_storage_range_value(api_base_url, api_headers):
     assert response.status_code == 422, f"블록 스토리지 범위값 유효성 검사 실패: {response.status_code}"
 
 #TC-BS-API-005
-def test_block_storage_duplicate_name(resource_manager, api_base_url, api_headers):
-    status, block_id, name = post_block_storage(resource_manager)
+def test_block_storage_duplicate_name(post_block_storage, api_base_url, api_headers):
+    status, block_id, name = post_block_storage
     assert status == 200 and block_id, f"블록 스토리지 생성 실패:{status}"
     
     payload = {
@@ -81,8 +83,8 @@ def test_block_storage_duplicate_name(resource_manager, api_base_url, api_header
     assert response.status_code != 200, f"블록 스토리지 중복 이름 생성 테스트 실패:{response.status_code}"
 
 #TC-BS-API-006
-def test_block_storage_detail_get(resource_manager,api_base_url, api_headers):
-    status, block_id, _ = post_block_storage(resource_manager)
+def test_block_storage_detail_get(post_block_storage, api_base_url, api_headers):
+    status, block_id, _ = post_block_storage
     assert block_id and status == 200, f"블록 스토리지 생성 실패:{status}"
     
     response = api.api_get(
@@ -93,8 +95,8 @@ def test_block_storage_detail_get(resource_manager,api_base_url, api_headers):
     assert response.status_code == 200, f"블록 스토리지 상세페이지 조회 실패:{response.status_code}"
 
 #TC-BS-API-007
-def test_block_storage_patch(resource_manager,api_base_url, api_headers):
-    status, block_id, _ = post_block_storage(resource_manager)
+def test_block_storage_patch(post_block_storage, api_base_url, api_headers):
+    status, block_id, _ = post_block_storage
     assert block_id and status == 200, f"블록 스토리지 생성 실패:{status}"
     
     payload = {
@@ -110,8 +112,8 @@ def test_block_storage_patch(resource_manager,api_base_url, api_headers):
     assert response.status_code == 200, f"블록 스토리지 수정 실패:{response.status_code}"
 
 #TC-BS-API-008
-def test_block_storage_delete(resource_manager,api_base_url, api_headers):
-    status, block_id, _ = post_block_storage(resource_manager)
+def test_block_storage_delete(post_block_storage, api_base_url, api_headers):
+    status, block_id, _ = post_block_storage
     assert block_id and status == 200, f"블록 스토리지 생성 실패:{status}"
 
     response = api.api_delete(
@@ -131,8 +133,8 @@ def test_snapshot_get_all(api_base_url, api_headers):
     assert isinstance(items, list)
 
 #TC-BS-API-010
-def test_snapshot_post(resource_manager):
-    status, snapshot_id, _ = post_snapshot(resource_manager)
+def test_snapshot_post(post_snapshot):
+    status, snapshot_id, _ = post_snapshot
     assert snapshot_id and status == 200, f"스냅샷 생성 실패:{status}"
 
 #TC-BS-API-011
@@ -153,8 +155,8 @@ def test_snapshot_missing_required_fields(api_base_url, api_headers):
     assert response.status_code == 422, f"스냅샷 필수 입력 누락 유효성 검사 실패: {response.status_code}"
 
 #TC-BS-API-012
-def test_snapshot_duplicate_name(resource_manager, api_base_url, api_headers):
-    status, snapshot_id, name = post_snapshot(resource_manager)
+def test_snapshot_duplicate_name(post_snapshot, api_base_url, api_headers):
+    status, snapshot_id, name = post_snapshot
     assert status == 200 and snapshot_id, f"스냅샷 생성 실패:{status}"
     
     payload = {
@@ -173,8 +175,8 @@ def test_snapshot_duplicate_name(resource_manager, api_base_url, api_headers):
     assert response.status_code != 200, f"스냅샷 중복 이름 생성 테스트 실패:{response.status_code}"
 
 #TC-BS-API-013
-def test_snapshot_detail_get(resource_manager,api_base_url, api_headers):
-    status, snapshot_id, _ = post_snapshot(resource_manager)
+def test_snapshot_detail_get(post_snapshot, api_base_url, api_headers):
+    status, snapshot_id, _ = post_snapshot
     assert snapshot_id and status == 200, f"스냅샷 생성 실패:{status}"
     
     response = api.api_get(
@@ -185,8 +187,8 @@ def test_snapshot_detail_get(resource_manager,api_base_url, api_headers):
     assert response.status_code == 200, f"스냅샷 상세페이지 조회 실패:{response.status_code}"
 
 #TC-BS-API-014
-def test_snapshot_patch(resource_manager,api_base_url, api_headers):
-    status, snapshot_id, _ = post_snapshot(resource_manager)
+def test_snapshot_patch(post_snapshot, api_base_url, api_headers):
+    status, snapshot_id, _ = post_snapshot
     assert snapshot_id and status == 200, f"스냅샷 생성 실패:{status}"
     
     payload = {
@@ -202,8 +204,8 @@ def test_snapshot_patch(resource_manager,api_base_url, api_headers):
     assert response.status_code == 200, f"스냅샷 수정 실패:{response.status_code}"
 
 #TC-BS-API-015
-def test_snapshot_delete(resource_manager,api_base_url, api_headers):
-    status, snapshot_id, _ = post_snapshot(resource_manager)
+def test_snapshot_delete(post_snapshot, api_base_url, api_headers):
+    status, snapshot_id, _ = post_snapshot
     assert snapshot_id and status == 200, f"스냅샷 생성 실패:{status}"
 
     response = api.api_delete(
@@ -223,8 +225,8 @@ def test_snapshot_scheduler_get_all(api_base_url, api_headers):
     assert isinstance(items, list)
 
 #TC-BS-API-017
-def test_snapshot_scheduler_post(resource_manager):
-    status, snapshot_scheduler_id, _ = post_snapshot_scheduler(resource_manager)
+def test_snapshot_scheduler_post(post_snapshot_scheduler):
+    status, snapshot_scheduler_id, _ = post_snapshot_scheduler
     assert snapshot_scheduler_id and status == 200, f"스냅샷 스케줄러 생성 실패:{status}"
 
 #TC-BS-API-018
@@ -268,8 +270,8 @@ def test_snapshot_scheduler_cron(api_base_url, api_headers):
     assert response.status_code == 409, f"스냅샷 스케줄러 cron 표현식 유효성 검사 실패: {response.status_code}"
 
 #TC-BS-API-020
-def test_snapshot_scheduler_duplicate_name(resource_manager, api_base_url, api_headers):
-    status, snapshot_scheduler_id, name = post_snapshot_scheduler(resource_manager)
+def test_snapshot_scheduler_duplicate_name(post_snapshot_scheduler, api_base_url, api_headers):
+    status, snapshot_scheduler_id, name = post_snapshot_scheduler
     assert status == 200 and snapshot_scheduler_id, f"스냅샷 스케줄러 생성 실패:{status}"
     
     payload = {
@@ -291,8 +293,8 @@ def test_snapshot_scheduler_duplicate_name(resource_manager, api_base_url, api_h
     assert response.status_code == 422, f"스냅샷 스케줄러 중복 이름 생성 테스트 실패:{response.status_code}"
     
 #TC-BS-API-021
-def test_snapshot_scheduler_detail_get(resource_manager,api_base_url, api_headers):
-    status, snapshot_scheduler_id, _ = post_snapshot_scheduler(resource_manager)
+def test_snapshot_scheduler_detail_get(post_snapshot_scheduler, api_base_url, api_headers):
+    status, snapshot_scheduler_id, _ = post_snapshot_scheduler
     assert snapshot_scheduler_id and status == 200, f"블록 스토리지 생성 실패:{status}"
     
     response = api.api_get(
@@ -303,8 +305,8 @@ def test_snapshot_scheduler_detail_get(resource_manager,api_base_url, api_header
     assert response.status_code == 200, f"스냅샷 스케줄러 상세페이지 조회 실패:{response.status_code}"
 
 #TC-BS-API-022
-def test_snapshot_scheduler_patch(resource_manager,api_base_url, api_headers):
-    status, snapshot_scheduler_id, _ = post_snapshot_scheduler(resource_manager)
+def test_snapshot_scheduler_patch(post_snapshot_scheduler, api_base_url, api_headers):
+    status, snapshot_scheduler_id, _ = post_snapshot_scheduler
     assert snapshot_scheduler_id and status == 200, f"스냅샷 스케줄러 생성 실패:{status}"
     
     payload = {
@@ -320,8 +322,8 @@ def test_snapshot_scheduler_patch(resource_manager,api_base_url, api_headers):
     assert response.status_code == 200, f"스냅샷 스케줄러 수정 실패:{response.status_code}"
 
 #TC-BS-API-023
-def test_snapshot_scheduler_delete(resource_manager,api_base_url, api_headers):
-    status, snapshot_scheduler_id, _ = post_snapshot_scheduler(resource_manager)
+def test_snapshot_scheduler_delete(post_snapshot_scheduler, api_base_url, api_headers):
+    status, snapshot_scheduler_id, _ = post_snapshot_scheduler
     assert snapshot_scheduler_id and status == 200, f"스냅샷 스케줄러 생성 실패:{status}"
 
     response = api.api_delete(
