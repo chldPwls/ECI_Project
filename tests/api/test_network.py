@@ -1,6 +1,5 @@
-import requests
-from src.api.api_method import api_get, api_post, api_patch, api_delete
-from src.api.network_fixture import network_with_subnet, network_with_virtual_network, network_with_interface, network_with_ip
+from src.api.api_method import *
+from src.api.network_fixture import *
 
 
 def test_networkinterface_get(api_base_url, api_headers):
