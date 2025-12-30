@@ -1,5 +1,5 @@
 pipeline {
-  agent { label 'powerful-agent' }
+  agent any
   options { timestamps() }
 
   stages {
@@ -11,12 +11,12 @@ pipeline {
     stage('Prepare .env') {
       steps {
         withCredentials([
-          string(credentialsId: 'QATRACK_USERNAME', variable: 'QUSER'),
-          string(credentialsId: 'QATRACK_PASSWORD', variable: 'QPASS')
+          string(credentialsId: 'ECI_ID', variable: 'ID'),
+          string(credentialsId: 'ECI_PASSWORD', variable: 'PW')
         ]) {
           script {
             writeFile file: '.env',
-            text: "QATRACK_USERNAME=${QUSER}\nQATRACK_PASSWORD=${QPASS}\n"
+            text: "ECI_ID=${ID}\nECI_PASSWORD=${PW}\n"
           }
         }
       }
@@ -47,6 +47,7 @@ pipeline {
             --html=reports/pytest-report.html \
             --self-contained-html \
             --durations=0 \
+            --alluredir=allure-results
         '''
       }
     }
@@ -54,14 +55,20 @@ pipeline {
 
   post {
     always {
-      publishHTML(target: [
-        reportDir: 'reports',
-        reportFiles: 'pytest-report.html',
-        reportName: 'Pytest HTML Report',
-        allowMissing: false,
-        alwaysLinkToLastBuild: true,
-        keepAll: true
-      ])
+        allure([
+            includeProperties: false,
+            jdk: '',
+            results: [[path: 'allure-results']]
+        ])
+
+        publishHTML(target: [
+            reportDir: 'reports',
+            reportFiles: 'pytest-report.html',
+            reportName: 'Pytest HTML Report',
+            allowMissing: false,
+            alwaysLinkToLastBuild: true,
+            keepAll: true
+        ])
 
       junit testResults: 'reports/**/*.xml', allowEmptyResults: true
 

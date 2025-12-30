@@ -7,7 +7,4 @@ webdriver-manager
 pyjwt
 jwt
 uuid
-
-
-
-
+allure
