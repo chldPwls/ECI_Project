@@ -1,4 +1,3 @@
-# compute_fixture.py
 import time
 import uuid
 import pytest
@@ -46,7 +45,7 @@ def vm_post(resource_manager, api_base_url, api_headers, network_with_interface,
     )
     vm_status_code = vm_status
     nic_id = network_with_interface["id"]
-    bs_id = post_block_storage["id"]
+    bs_status, bs_id, bs_name = post_block_storage
     vm_id = vm_body["id"]
 
     # attach
