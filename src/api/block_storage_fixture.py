@@ -1,8 +1,38 @@
 import pytest
 import src.utils.object_utils as random
 
-@pytest.fixture(scope="function")
-def post_block_storage(resource_manager, return_name=False):
+def get_all_with_pagination(api_base_url, api_headers, path, count=20):
+    all_items = []
+    skip = 0
+
+    while True:
+        response = api.api_get(
+            base_url=api_base_url,
+            path=path,
+            headers=api_headers,
+            params={
+                "skip": skip,
+                "count": count,
+            },
+        )
+
+        assert response.status_code == 200, f"조회 실패: {response.status_code}"
+
+        items = response.json()
+
+        if not items:
+            break
+
+        all_items.extend(items)
+
+        if len(items) < count:
+            break
+
+        skip += count
+
+    return all_items
+
+def post_block_storage(create):
     payload = {
         "dr": False,
         "name": random._random_suffix(),
@@ -16,10 +46,10 @@ def post_block_storage(resource_manager, return_name=False):
         "/user/resource/storage/block_storage",
         json=payload,
     )
-    name = payload["name"] if return_name else None
-    return body
+    name = payload["name"] 
+    return status_code, body["id"], name
 
-def post_snapshot(create, return_name=False):
+def post_snapshot(create):
     payload = {
         "block_storage_id": "4df3452d-07e8-4bfe-a874-2df672212d61",
         "name": "테스트 스냅샷",
@@ -30,10 +60,10 @@ def post_snapshot(create, return_name=False):
         "/user/resource/storage/block_storage/snapshot",
         json=payload,
     )
-    name = payload["name"] if return_name else None
+    name = payload["name"]
     return status_code, body["id"], name
 
-def post_snapshot_scheduler(create, return_name=False):
+def post_snapshot_scheduler(create):
     payload = {
         "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
         "name":random._random_suffix(),
@@ -47,5 +77,5 @@ def post_snapshot_scheduler(create, return_name=False):
         "/user/resource/storage/block_storage/snapshot_scheduler",
         json=payload,
     )
-    name = payload["name"] if return_name else None
+    name = payload["name"] 
     return status_code, body["id"], name

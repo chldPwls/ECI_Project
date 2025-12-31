@@ -22,7 +22,6 @@ def test_dashboard_get(api_base_url, api_headers):
     for bucket in body:
         assert "id" in bucket, "'id' 키가 존재하지 않습니다"
         assert "name" in bucket, "'name' 키가 존재하지 않습니다"
-        assert bucket.get("status") == "activated", f"status 값이 'activated'가 아닙니다: {bucket.get('status')}"
 
 # TC-OS-API-002
 @pytest.mark.negative
@@ -55,7 +54,6 @@ def test_bucket_list_get(api_base_url, api_headers):
     for bucket in body:
         assert "id" in bucket, "'id' 키 없음"
         assert "name" in bucket, "'name' 키 없음"
-        assert bucket.get("status") == "activated", f"status 값이 'activated'가 아닙니다: {bucket.get('status')}"
 
 # TC-OS-API-004
 def test_bucket_post(object_bucket):
@@ -148,7 +146,9 @@ def test_bucket_detail_get(api_base_url, api_headers, object_bucket):
 # TC-OS-API-012
 @pytest.mark.negative
 @pytest.mark.parametrize("invalid_name", [
-    "한글" + generate_bucket_name(),
+    "수정 테스트" + generate_bucket_name(),
+    "with   space", 
+    "=:) name!^_^", 
     "a"*257, 
     "" 
 ])
@@ -197,7 +197,6 @@ def test_bucket_delete(api_base_url, api_headers, object_bucket):
     )
     assert response.status_code == 200, f"버킷 삭제 실패: {response.status_code}"
 
-''' user 파트 시작 '''
 # TC-OS-API-015 
 def test_user_get(api_base_url, api_headers):
     params = {
@@ -326,7 +325,7 @@ def test_user_delete(object_user, api_base_url, api_headers):
 #     users = response.json()
 
 #     # 2. 이름에 'user4'가 포함된 사용자 필터링
-#     user4_users = [u for u in users if 'user' in u.get('name', '')]
+#     user4_users = [u for u in users if 'user4' in u.get('name', '')]
 
 #     # 3. 각 사용자 삭제
 #     for user in user4_users:

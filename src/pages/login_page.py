@@ -1,12 +1,10 @@
 import os
 from dotenv import load_dotenv
-
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
 load_dotenv()
-
 
 def login_and_fetch_token(driver) -> str:
     """driver를 받아서 로그인 후 accessToken 반환"""
@@ -27,7 +25,7 @@ def login_and_fetch_token(driver) -> str:
     wait.until(
     lambda d: d.execute_script(
         "return window.localStorage.getItem('accessToken') !== null;"
-        )   
+        )
     ) # 로그인 결과로 토큰이 발급 되었는지 확인! API테스트에서는 이렇게 확인하는게 효과적
 
     token = driver.execute_script(
