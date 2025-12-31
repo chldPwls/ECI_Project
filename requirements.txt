@@ -4,5 +4,5 @@ selenium==4.39.0
 pytest==9.0.2
 python-dotenv==1.2.1
 webdriver-manager
-allure-pytest
 PyJWT==2.10.1
+allure-pytest

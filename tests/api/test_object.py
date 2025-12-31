@@ -325,7 +325,7 @@ def test_user_delete(object_user, api_base_url, api_headers):
 #     users = response.json()
 
 #     # 2. 이름에 'user4'가 포함된 사용자 필터링
-#     user4_users = [u for u in users if 'user' in u.get('name', '')]
+#     user4_users = [u for u in users if 'user4' in u.get('name', '')]
 
 #     # 3. 각 사용자 삭제
 #     for user in user4_users:
