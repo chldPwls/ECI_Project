@@ -1,61 +1,70 @@
+import time
+import logging
 import pytest
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
-from src.api.api_method import *
-import time
-import logging
+from src.api.api_method import api_post, api_delete
 from src.auth.get_token import get_valid_token
 from src.api.object_fixture import *
 from src.utils.object_utils import *
 
 BASE_URL = "https://portal.gov.elice.cloud/api"
+logger = logging.getLogger(__name__)
 
-@pytest.fixture(scope="session")
-def driver():
+def _chrome_options():
     options = Options()
     # options.binary_location = "/usr/bin/chromium"
     
     options.add_argument("--headless=new")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
-    options.add_argument("--window-size=1400,900")
+    options.add_argument("--window-size=1920,1080")
+    options.add_argument("--disable-gpu")
 
-    driver = webdriver.Chrome(options=options)
+    return options
+
+@pytest.fixture(scope="session")
+def api_driver():
+    """토큰 발급 전용 드라이버 (E2E driver와 이름 분리!)"""
+    driver = webdriver.Chrome(options=_chrome_options())
     try:
         yield driver
     finally:
         driver.quit()
 
 @pytest.fixture(scope="session")
-def api_headers(driver):
-    token = get_valid_token(driver)
+def api_headers(api_driver):
+    token = get_valid_token(api_driver)
     return {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
-        "Host": "portal.gov.elice.cloud"
+        "Host": "portal.gov.elice.cloud",
     }
 
 @pytest.fixture(scope="session")
 def api_base_url():
     return BASE_URL
 
-logger = logging.getLogger(__name__)
-
 @pytest.fixture(scope="function")
 def resource_manager(api_base_url, api_headers):
     created_resources = []
-    
+
     def create(path, json=None, params=None, raise_on_error=True):
-        res = api_post(api_base_url, path, headers=api_headers, json=json, params=params, raise_on_error=False)
+        res = api_post(
+            api_base_url, path,
+            headers=api_headers,
+            json=json, params=params,
+            raise_on_error=False
+        )
         status_code = res.status_code
         try:
             body = res.json()
-        except:
+        except Exception:
             body = {}
-            
+
         if status_code == 200 and isinstance(body, dict) and "id" in body:
             created_resources.append((path, body))
-            
+
         if raise_on_error and status_code != 200:
             raise AssertionError(f"리소스 생성 실패: {res.text}")
         return status_code, body
@@ -65,7 +74,7 @@ def resource_manager(api_base_url, api_headers):
     for path, resource in reversed(created_resources):
         max_retries = 3
         retry_count = 0
-        
+
         while retry_count < max_retries:
             res = api_delete(
                 api_base_url,
@@ -74,15 +83,11 @@ def resource_manager(api_base_url, api_headers):
                 raise_on_error=False
             )
 
-            # 성공(200, 204)하거나 이미 없는 경우(404) 조용히 넘어감
             if res.status_code in (200, 204, 404):
                 break
-            
-            # 409 Conflict 발생 시에만 내부적으로 대기 (로그는 생략하거나 debug로 남김)
             elif res.status_code == 409:
                 retry_count += 1
                 time.sleep(1)
             else:
-                # 409 이외의 심각한 에러는 나중에 디버깅을 위해 기록만 남김
                 logger.error(f"Cleanup failed for {path}/{resource['id']}: {res.status_code}")
                 break

@@ -11,7 +11,7 @@ def object_bucket(resource_manager):
             "name": bucket_name,
             "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
             "size_gib": 10,
-            "tags": {"description": "pytest bucket"}
+            "tags": {"description": "4팀 bucket"}
         }
     )
     bucket["name"] = bucket_name
@@ -23,7 +23,7 @@ def object_user(resource_manager, api_base_url, api_headers):
         path = "/user/resource/storage/object_storage/user",
         json = {
             "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "name": generate_user_name(),
+            "name": generate_user_name() + "user1",
             "tags": {"team": "user-4team4"}
         }
     )
@@ -48,7 +48,7 @@ def user_grant(resource_manager, api_base_url, api_headers):
         path = "/user/resource/storage/object_storage/user",
         json = {
             "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "name": generate_user_name(),
+            "name": generate_user_name() + "user2",
             "tags": {"team": "user-4team4"}
         }
     )
