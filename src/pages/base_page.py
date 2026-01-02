@@ -16,7 +16,8 @@ class BasePage:
     
     def _get_wait_object(self, timeout):
         return WebDriverWait(self.driver, timeout) if timeout else self.wait
-
+    
+    # 요소 찾기 (화면에 안보여도 요소가 DOM에 존재하기만 하면 됨)
     def wait_presence(self, by_locator, timeout=None):
         wait = self._get_wait_object(timeout)
         return wait.until(EC.presence_of_element_located(by_locator))
@@ -36,15 +37,18 @@ class BasePage:
     def wait_visibility_all_element(self, by_locator, timeout=None):
         wait = self._get_wait_object(timeout)
         return wait.until(EC.visibility_of_all_elements_located(by_locator))
-
+    
+    # 특정 요소의 attribute 안에 특정 값이 포함될 때까지 대기 ex) class에 "active"가 들어갈 때 까지
     def wait_attrb_include(self, by_locator, attribute: str, timeout=None):
         wait = self._get_wait_object(timeout)
         return wait.until(EC.element_attribute_to_include(by_locator, attribute))
     
+    # 특정 attribute 값 안에 특정 텍스트가 포함될 때까지 대기 ex) <input value="완료됨"> → value 안에 "완료" 포함될 때
     def wait_text_in_attribute(self, by_locator, attribute1: str, attribute2: str, timeout=None):
         wait = self._get_wait_object(timeout)
         return wait.until(EC.text_to_be_present_in_element_attribute(by_locator, attribute1, attribute2))
-
+    
+    # iframe 이 로드되면 자동으로 해당 frame 으로 switch
     def wait_frame_and_switch(self, by_frame, timeout=None):
         wait = self._get_wait_object(timeout)
         return wait.until(EC.frame_to_be_available_and_switch_to_it(by_frame))
@@ -52,19 +56,23 @@ class BasePage:
     def wait_alert(self, timeout=None):
         wait = self._get_wait_object(timeout)
         return wait.until(EC.alert_is_present())
-
+    
+    # 요소의 텍스트 안에 특정 문자열이 포함될 때까지 대기 예: 로딩 완료 메시지, 상태 텍스트 확인
     def wait_text_in_element(self, by_locator, text: str, timeout=None):
         wait = self._get_wait_object(timeout)
         return wait.until(EC.text_to_be_present_in_element(by_locator, text))
-
+    
+    #현재 URL 에 특정 문자열이 포함될 때까지 대기. 페이지 이동 검증용
     def wait_url_contains(self, by_url: str, timeout=None):
         wait = self._get_wait_object(timeout)
         return wait.until(EC.url_contains(by_url))
-
+    
+    # 요소가 사라질 때까지 대기
     def wait_invisibility_element(self, by_locator, timeout=None):
         wait = self._get_wait_object(timeout)
         return wait.until(EC.invisibility_of_element_located(by_locator))
     
+    # input / textarea 의 value 값에 특정 텍스트가 들어갈 때까지 대기
     def wait_text_in_element_value(self, by_locator, value_: str, timeout=None):
         wait = self._get_wait_object(timeout)
         return wait.until(EC.text_to_be_present_in_element_value(by_locator, value_))
