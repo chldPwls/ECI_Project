@@ -2,8 +2,9 @@ import platform
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import StaleElementReferenceException
-from typing import Tuple, List, Any
+from selenium.common.exceptions import StaleElementReferenceException, ElementClickInterceptedException
+import time
+from selenium.webdriver.common.action_chains import ActionChains
 
 class BasePage:
 
@@ -82,3 +83,16 @@ class BasePage:
     
     def find_elements(self, by_locator):
         return self.driver.find_elements(*by_locator)
+    
+    def wait_script_click(self, by_locator, timeout=None, retries=3):
+            last = None
+            for _ in range(retries):
+                try:
+                    el = self.wait_clickable(by_locator, timeout)
+                    self.driver.execute_script("arguments[0].scrollIntoView({block:'center'});", el)
+                    el.click()
+                    return el
+                except (StaleElementReferenceException, ElementClickInterceptedException) as e:
+                    last = e
+                    time.sleep(0.3)
+            raise last
