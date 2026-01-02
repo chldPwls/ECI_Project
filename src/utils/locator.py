@@ -45,13 +45,17 @@ class NetworkLocator:
     
     NET_INTERFACE_CREATE = (By.XPATH, "//button[normalize-space()='생성']")
     NET_INTERFACE_CANCEL = (By.XPATH, "//button[normalize-space()='취소']")
+    NET_INTERFACE_EDIT = (By.XPATH, "//button[normalize-space()='수정']")
+    NET_INTERFACE_DELETE = (By.XPATH, "//button[normalize-space()='삭제']")
+    NET_INTERFACE_SAVE = (By.XPATH, "//button[normalize-space()='저장']")
     
     NET_INTERFACE_ATTACHED_SUBNET = (By.XPATH, "//div[@role='combobox' and @id='mui-component-select-attachedSubnetId']")
+    NET_ATTACHED_SUBNET = (By.XPATH, "//li[@role='option' and contains(text(), 'team4_subnet')]")
     NET_INTERFACE_NAME = (By.XPATH, "//input[@name='name']")
+    NET_INTERFACE_TEAM4 = (By.XPATH, "//td[normalize-space(.)='team4_interface']")
+    NET_INTERFACE_TEAM4_MODIFY = (By.XPATH, "//td[normalize-space(.)='team4_modify_interface']")
     
-    NET_INTERFACE_team4 = (By.XPATH, "//td[normalize-space(.)='team4_interface']")
-    
-    NET_CHECK_TEAM4_interface = (By.XPATH, "//p[normalize-space(text())='team4_interface']")
+    NET_CHECK_TEAM4_INTERFACE = (By.XPATH, "//p[normalize-space(text())='team4_interface']")
     NET_CHECK_TEAM4_SUBNET = (By.XPATH, "//p[normalize-space(text())='team4_subnet']")
 
     # 리소스 현황
