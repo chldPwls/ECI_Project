@@ -255,3 +255,6 @@ class ComputeDashboardLocator:
         By.XPATH,
         "//div[contains(@class,'MuiCardContent-root')][.//h6[starts-with(normalize-space(),'처리량')]]"
     )
+
+class BlockStorageLocator:
+    BS_MENU = (By.CSS_SELECTOR, "[data-testid='databaseIcon']")
