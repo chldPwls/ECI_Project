@@ -13,7 +13,6 @@ def test_network_menu_loaded(e2e_driver):
     
 def test_network_interface_tab_loaded(e2e_driver):
     network_page = NetworkPage(e2e_driver)
-    
     network_page.click_network_menu()
     network_page.click_network_interface_tab()
     
