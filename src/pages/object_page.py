@@ -6,7 +6,7 @@ from src.utils.locator import OSLocator as OSL
 
 class DashPage(BasePage):
     def go_dashbord(self):
-        # self.wait_clickable(OSL.OS_MENU).click()
+        self.wait_clickable(OSL.OS_MENU).click()
         self.wait_clickable(OSL.OS_DASHBOARD_TAB).click()
         self.wait_visibility_element(OSL.OS_DASH_TITLE_OVERVIEW)
         return self
@@ -70,70 +70,27 @@ class BucketPage(BasePage):
 
     def get_title_bucket_name(self):
         return self.wait_visibility_element(OSL.OS_BUCKET_DETAIL_TITLE).text.strip()
-    
-    def go_permissions_tab(self):
-        self.wait_clickable(OSL.OS_BUCKET_DETAIL_TAB_PERMISSION).click()
-        return self
 
     def click_add_permission(self):
-        self.wait_clickable(OSL.OS_BUCKET_PERMISSION_BTN_ADD).click()
-        self.wait_visibility_element(OSL.OS_BUCKET_PERMISSION_MODAL)
+        self.wait_clickable(OSL.OS_BUCKET_PERMISSION_BTN_CREATE).click()
+        self.wait_visibility_element(OSL.DIALOG_PERMISSION_TITLE)
+        return self
+    
+    def select_first_user_in_dialog(self):
+        self.wait_clickable(OSL.DIALOG_USER_DROPDOWN_BTN).click()
+
+        self.wait_visibility_element(OSL.DIALOG_USER_LISTBOX)
+        self.wait_clickable(OSL.DIALOG_USER_FIRST_OPTION).click()
         return self
 
-    def set_permission_user(self, username_or_id: str):
-        """
-        select[name=userId]가 있으면 Select로 선택,
-        아니면 input 기반 자동완성일 수 있으니 send_keys 방식으로도 확장 가능
-        """
-        try:
-            sel = self.wait_visibility_element(OSL.OS_BUCKET_PERMISSION_SELECT_USER)
-            if sel.tag_name.lower() == "select":
-                Select(sel).select_by_visible_text(username_or_id)  # 화면에 보이는 사용자명 기준
-            else:
-                sel.clear()
-                sel.send_keys(username_or_id)
-        except Exception:
-            # 여기서 autocomplete 타입이면 locator를 input으로 바꾸고 아래 로직 추가하면 됨
-            raise
+    def wait_dialog_create_enabled(self, timeout: int = 10):
+        self._get_wait_object(timeout).until(
+            lambda d: d.find_element(*OSL.DIALOG_BTN_CREATE).is_enabled()
+        )
         return self
 
-    def set_permission_role(self, role_text: str):
-        sel = self.wait_visibility_element(OSL.OS_BUCKET_PERMISSION_SELECT_ROLE)
-        if sel.tag_name.lower() == "select":
-            Select(sel).select_by_visible_text(role_text)
-        else:
-            sel.clear()
-            sel.send_keys(role_text)
-        return self
-
-    def save_permission(self):
-        self.wait_clickable(OSL.OS_BUCKET_PERMISSION_BTN_SAVE).click()
-        return self
-
-    def permission_row_exists(self, username: str) -> bool:
-        try:
-            self.driver.find_element(*OSL.OS_BUCKET_PERMISSION_ROW_BY_USER(username))
-            return True
-        except NoSuchElementException:
-            return False
-
-    def wait_permission_row(self, username: str, timeout: int = 10):
-        self._get_wait_object(timeout).until(lambda d: self.permission_row_exists(username))
-        return self
-
-    def delete_permission(self, username: str):
-        self.wait_clickable(OSL.OS_BUCKET_PERMISSION_DELETE_BTN_IN_ROW(username)).click()
-
-        # 확인 모달이 뜨는 경우 처리(없으면 주석 처리)
-        try:
-            self.wait_clickable(OSL.OS_CONFIRM_BTN).click()
-        except Exception:
-            pass
-
-        return self
-
-    def wait_permission_row_gone(self, username: str, timeout: int = 10):
-        self._get_wait_object(timeout).until(lambda d: not self.permission_row_exists(username))
+    def click_dialog_create(self):
+        self.wait_clickable(OSL.DIALOG_BTN_CREATE).click()
         return self
 
 class UserPage(BasePage):
