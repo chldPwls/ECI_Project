@@ -26,38 +26,6 @@ class OSLocator:
     OS_DASH_BTN_BUCKET_MANAGE = (By.XPATH, "//button[normalize-space()='버킷 관리']")
     OS_DASH_BTN_USER_MANAGE = (By.XPATH, "//button[normalize-space()='사용자 관리']")
     
-class NetworkLocator:
-    NET_MENU = (By.XPATH, "//span[normalize-space()='네트워크']/ancestor::*[@role='button'][1]")
-    
-    NET_VIRTUAL_NETWORK_TAB = (By.XPATH, "//span[normalize-space(.)='가상 네트워크']")
-    NET_SUBNET_TAB = (By.XPATH, "//span[normalize-space(.)='서브넷']")
-    NET_NETWORK_INTERFACE_TAB = (By.XPATH, "//span[normalize-space(.)='네트워크 인터페이스']")
-    NET_PUBLIC_IP_TAB = (By.XPATH, "//span[normalize-space(.)='공인 IP']")
-    
-    NET_INTERFACE_NAME_TH = (By.XPATH, "//th[normalize-space(.)='이름']")
-    NET_INTERFACE_STATUS_TH = (By.XPATH, "//th[normalize-space(.)='상태']")
-    NET_INTERFACE_MAC_ADDRESS_TH = (By.XPATH, "//th[normalize-space(.)='MAC 주소']")
-    NET_INTERFACE_IP_ADDRESS_TH = (By.XPATH, "//th[normalize-space(.)='IP 주소']")
-    NET_INTERFACE_DR_TH = (By.XPATH, "//th[normalize-space(.)='재해 복구']")
-    NET_INTERFACE_CREATED_AT_TH = (By.XPATH, "//th[normalize-space(.)='생성일']")
-        
-    NET_INTERFACE_CREATE_BTN = (By.XPATH, "//*[@data-testid='plusIcon']")
-    
-    NET_INTERFACE_CREATE = (By.XPATH, "//button[normalize-space()='생성']")
-    NET_INTERFACE_CANCEL = (By.XPATH, "//button[normalize-space()='취소']")
-    NET_INTERFACE_EDIT = (By.XPATH, "//button[normalize-space()='수정']")
-    NET_INTERFACE_DELETE = (By.XPATH, "//button[normalize-space()='삭제']")
-    NET_INTERFACE_SAVE = (By.XPATH, "//button[normalize-space()='저장']")
-    
-    NET_INTERFACE_ATTACHED_SUBNET = (By.XPATH, "//div[@role='combobox' and @id='mui-component-select-attachedSubnetId']")
-    NET_ATTACHED_SUBNET = (By.XPATH, "//li[@role='option' and contains(text(), 'team4_subnet')]")
-    NET_INTERFACE_NAME = (By.XPATH, "//input[@name='name']")
-    NET_INTERFACE_TEAM4 = (By.XPATH, "//td[normalize-space(.)='team4_interface']")
-    NET_INTERFACE_TEAM4_MODIFY = (By.XPATH, "//td[normalize-space(.)='team4_modify_interface']")
-    
-    NET_CHECK_TEAM4_INTERFACE = (By.XPATH, "//p[normalize-space(text())='team4_interface']")
-    NET_CHECK_TEAM4_SUBNET = (By.XPATH, "//p[normalize-space(text())='team4_subnet']")
-
     # 리소스 현황
     LABEL_ACTIVE_BUCKET = (By.XPATH, "//*[normalize-space()='활성버킷']")
     LABEL_USER = (By.XPATH, "//*[normalize-space()='사용자']")
@@ -192,6 +160,34 @@ class NetworkLocator:
     TH_USER_NAME = (By.XPATH, "//table[.//thead//th[normalize-space()='사용자 이름']]//thead//th[normalize-space()='사용자 이름']")
     TH_STATUS    = (By.XPATH, "//table[.//thead//th[normalize-space()='사용자 이름']]//thead//th[normalize-space()='상태']")
     TH_CREATED_AT= (By.XPATH, "//table[.//thead//th[normalize-space()='사용자 이름']]//thead//th[normalize-space()='생성일']")
+
+class NetworkLocator:
+    NET_MENU = (By.XPATH, "//span[normalize-space()='네트워크']/ancestor::*[@role='button'][1]")
+    
+    NET_VIRTUAL_NETWORK_TAB = (By.XPATH, "//span[normalize-space(.)='가상 네트워크']")
+    NET_SUBNET_TAB = (By.XPATH, "//span[normalize-space(.)='서브넷']")
+    NET_NETWORK_INTERFACE_TAB = (By.XPATH, "//span[normalize-space(.)='네트워크 인터페이스']")
+    NET_PUBLIC_IP_TAB = (By.XPATH, "//span[normalize-space(.)='공인 IP']")
+    
+    NET_INTERFACE_NAME_TH = (By.XPATH, "//th[normalize-space(.)='이름']")
+    NET_INTERFACE_STATUS_TH = (By.XPATH, "//th[normalize-space(.)='상태']")
+    NET_INTERFACE_MAC_ADDRESS_TH = (By.XPATH, "//th[normalize-space(.)='MAC 주소']")
+    NET_INTERFACE_IP_ADDRESS_TH = (By.XPATH, "//th[normalize-space(.)='IP 주소']")
+    NET_INTERFACE_DR_TH = (By.XPATH, "//th[normalize-space(.)='재해 복구']")
+    NET_INTERFACE_CREATED_AT_TH = (By.XPATH, "//th[normalize-space(.)='생성일']")
+        
+    NET_INTERFACE_CREATE_BTN = (By.XPATH, "//*[@data-testid='plusIcon']")
+    
+    NET_INTERFACE_CREATE = (By.XPATH, "//button[normalize-space()='생성']")
+    NET_INTERFACE_CANCEL = (By.XPATH, "//button[normalize-space()='취소']")
+    
+    NET_INTERFACE_ATTACHED_SUBNET = (By.XPATH, "//div[@role='combobox' and @id='mui-component-select-attachedSubnetId']")
+    NET_INTERFACE_NAME = (By.XPATH, "//input[@name='name']")
+    
+    NET_INTERFACE_team4 = (By.XPATH, "//td[normalize-space(.)='team4_interface']")
+    
+    NET_CHECK_TEAM4_interface = (By.XPATH, "//p[normalize-space(text())='team4_interface']")
+    NET_CHECK_TEAM4_SUBNET = (By.XPATH, "//p[normalize-space(text())='team4_subnet']")
 
 class ComputeLocator:
     # sidebar
