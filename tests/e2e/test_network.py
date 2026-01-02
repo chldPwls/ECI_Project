@@ -13,7 +13,6 @@ def test_network_menu_loaded(e2e_driver):
     
 def test_network_interface_tab_loaded(e2e_driver):
     network_page = NetworkPage(e2e_driver)
-    
     network_page.click_network_menu()
     network_page.click_network_interface_tab()
     
@@ -56,5 +55,22 @@ def test_created_interface_load(e2e_driver):
     
     assert network_page.wait_presence(L.NET_CHECK_TEAM4_interface).text == "team4_interface", "이름과 내용이 일치하지않습니다"
     assert network_page.wait_presence(L.NET_CHECK_TEAM4_SUBNET).text == "team4_subnet", "서브넷과 내용이 일치하지않습니다"
+
+def test_modify_interface_name(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.modify_interface_name()
     
-     
+    assert network_page.wait_presence(L.NET_INTERFACE_NAME).text == "team4_modify_interface", "이름과 내용이 일치하지않습니다"
+
+
+def test_modify_cancel(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.modify_cancel()
+    
+    assert network_page.wait_presence(L.NET_INTERFACE_NAME).text == "team4_modify_interface", "이름과 내용이 일치하지않습니다"
+
+def test_delete_interface(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.delete_interface()
+    
+    assert network_page.wait_presence(L.NET_INTERFACE_NAME).text != "team4_modify_interface", "삭제되지않음"
