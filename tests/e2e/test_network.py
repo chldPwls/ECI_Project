@@ -1,0 +1,60 @@
+from src.utils.locator import NetworkLocator as L
+from src.pages.network_page import NetworkPage
+
+
+def test_network_menu_loaded(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.click_network_menu()
+    
+    assert network_page.wait_presence(L.NET_VIRTUAL_NETWORK_TAB), "가상 네트워크 탭이 표시되지 않음"
+    assert network_page.wait_presence(L.NET_SUBNET_TAB), "서브넷 탭이 표시되지 않음"
+    assert network_page.wait_presence(L.NET_NETWORK_INTERFACE_TAB), "네트워크 인터페이스 탭이 표시되지 않음"
+    assert network_page.wait_presence(L.NET_PUBLIC_IP_TAB), "공용 IP 탭이 표시되지 않음"
+    
+def test_network_interface_tab_loaded(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    
+    network_page.click_network_menu()
+    network_page.click_network_interface_tab()
+    
+    assert network_page.wait_presence(L.NET_INTERFACE_NAME_TH ), "네트워크 인터페이스 이름 탭이 표시되지 않음"
+    assert network_page.wait_presence(L.NET_INTERFACE_STATUS_TH), "네트워크 인터페이스 상태 탭이 표시되지 않음"
+    assert network_page.wait_presence(L.NET_INTERFACE_MAC_ADDRESS_TH), "네트워크 인터페이스 MAC 주소 탭이 표시되지 않음"
+    assert network_page.wait_presence(L.NET_INTERFACE_DR_TH), "네트워크 인터페이스 재해 복구 탭이 표시되지 않음"
+    assert network_page.wait_presence(L.NET_INTERFACE_CREATED_AT_TH), "네트워크 인터페이스 생성일 탭이 표시되지 않음"
+    
+def test_network_interface_create_loaded(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.click_network_menu()
+    network_page.click_network_interface_tab()
+    network_page.click_network_interface_create_btn()
+    
+    assert network_page.wait_presence(L.NET_INTERFACE_CREATE ), "네트워크 인터페이스 생성 탭이 표시되지 않음"
+    
+def test_network_interface_create_cancel(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.click_network_menu()
+    network_page.click_network_interface_tab()
+    network_page.click_network_interface_create_btn()
+    network_page.click_network_interface_create_cancel()
+    
+    assert network_page.wait_presence(L.NET_INTERFACE_NAME_TH ), "네트워크 인터페이스 이름 탭이 표시되지 않음"
+    assert network_page.wait_presence(L.NET_INTERFACE_STATUS_TH), "네트워크 인터페이스 상태 탭이 표시되지 않음"
+    assert network_page.wait_presence(L.NET_INTERFACE_MAC_ADDRESS_TH), "네트워크 인터페이스 MAC 주소 탭이 표시되지 않음"
+    assert network_page.wait_presence(L.NET_INTERFACE_DR_TH), "네트워크 인터페이스 재해 복구 탭이 표시되지 않음"
+    assert network_page.wait_presence(L.NET_INTERFACE_CREATED_AT_TH), "네트워크 인터페이스 생성일 탭이 표시되지 않음"
+    
+def test_network_interface_create(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.create_interface()
+    
+    assert network_page.wait_presence(L.NET_INTERFACE_team4 ), "team4 interface가 생성되지않음"
+    
+def test_created_interface_load(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.load_created_interface()
+    
+    assert network_page.wait_presence(L.NET_CHECK_TEAM4_interface).text == "team4_interface", "이름과 내용이 일치하지않습니다"
+    assert network_page.wait_presence(L.NET_CHECK_TEAM4_SUBNET).text == "team4_subnet", "서브넷과 내용이 일치하지않습니다"
+    
+     
