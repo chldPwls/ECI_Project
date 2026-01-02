@@ -35,9 +35,17 @@ class NetworkPage(BasePage):
         self.wait_clickable(L.NET_MENU).click()
         self.wait_clickable(L.NET_NETWORK_INTERFACE_TAB).click()
         self.wait_clickable(L.NET_INTERFACE_CREATE_BTN).click()
-        self.wait_clickable(L.NET_INTERFACE_NAME).send_keys("")
+        self.wait_clickable(L.NET_INTERFACE_NAME).clear()
         self.wait_clickable(L.NET_INTERFACE_NAME).send_keys("team4_interface")
         self.wait_clickable(L.NET_INTERFACE_CREATE).click()
         logger.info("인터페이스 생성 완료")
         
-        
+    def load_created_interface(self, timeout=20):
+        self.wait_clickable(L.NET_MENU).click()
+        self.wait_clickable(L.NET_NETWORK_INTERFACE_TAB).click()
+        self.wait_clickable(L.NET_INTERFACE_team4).click()
+        logger.info("생성된 인터페이스 로드 완료")
+
+
+
+       

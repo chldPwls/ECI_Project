@@ -50,3 +50,6 @@ class NetworkLocator:
     NET_INTERFACE_NAME = (By.XPATH, "//input[@name='name']")
     
     NET_INTERFACE_team4 = (By.XPATH, "//td[normalize-space(.)='team4_interface']")
+    
+    NET_CHECK_TEAM4_interface = (By.XPATH, "//p[normalize-space(text())='team4_interface']")
+    NET_CHECK_TEAM4_SUBNET = (By.XPATH, "//p[normalize-space(text())='team4_subnet']")

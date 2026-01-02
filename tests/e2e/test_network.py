@@ -1,9 +1,5 @@
 from src.utils.locator import NetworkLocator as L
-import logging
 from src.pages.network_page import NetworkPage
-import pytest
-
-logger = logging.getLogger(__name__)
 
 
 def test_network_menu_loaded(e2e_driver):
@@ -54,5 +50,11 @@ def test_network_interface_create(e2e_driver):
     
     assert network_page.wait_presence(L.NET_INTERFACE_team4 ), "team4 interface가 생성되지않음"
     
+def test_created_interface_load(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.load_created_interface()
+    
+    assert network_page.wait_presence(L.NET_CHECK_TEAM4_interface).text == "team4_interface", "이름과 내용이 일치하지않습니다"
+    assert network_page.wait_presence(L.NET_CHECK_TEAM4_SUBNET).text == "team4_subnet", "서브넷과 내용이 일치하지않습니다"
     
      
