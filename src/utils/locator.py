@@ -42,7 +42,9 @@ class NetworkLocator:
     NET_IP_ADDRESS_TH = (By.XPATH, "//th[normalize-space(.)='IP 주소']")
     NET_DR_TH = (By.XPATH, "//th[normalize-space(.)='재해 복구']")
     NET_CREATED_AT_TH = (By.XPATH, "//th[normalize-space(.)='생성일']")
-        
+    NET_NET_CIDR_TH = (By.XPATH, "//th[normalize-space(.)='네트워크 CIDR']")
+    NET_VXLAN_VNI_TH = (By.XPATH, "//th[normalize-space(.)='VXLAN VNI']")
+
     NET_CREATE_BTN = (By.XPATH, "//*[@data-testid='plusIcon']")
     
     NET_CREATE = (By.XPATH, "//button[normalize-space()='생성']")
@@ -53,14 +55,28 @@ class NetworkLocator:
     NET_SAVE = (By.XPATH, "//button[normalize-space()='저장']")
     
     NET_INTERFACE_ATTACHED_SUBNET = (By.XPATH, "//div[@role='combobox' and @id='mui-component-select-attachedSubnetId']")
+    NET_SUBNET_ATTACHED_VIRTUAL_NETWORK = (By.XPATH, "//div[@role='combobox' and @id='mui-component-select-attachedNetworkId']")
+
     NET_ATTACHED_SUBNET = (By.XPATH, "//li[@role='option' and contains(text(), 'team4_subnet')]")
+    NET_ATTACHED_VIRTUAL_NETWORK = (By.XPATH, "//li[@role='option' and contains(text(), 'E2E_team4')]")
     NET_INPUT_NAME = (By.XPATH, "//input[@name='name']")
     NET_INTERFACE_TEAM4 = (By.XPATH, "//td[normalize-space(.)='team4_interface']")
+    NET_SUBNET_TEAM4 = (By.XPATH, "//td[normalize-space(.)='team_subnet_04']")
+    NET_VIRTUAL_NETWORK_TEAM4 = (By.XPATH, "//td[normalize-space(.)='team_virtual_network_04']")
+    NET_VIRTUAL_NETWORK_MODIFY_NAME = (By.XPATH, "//td[normalize-space(.)='team_virtual_network_modify_04']")
+    NET_VIRTUAL_NETWORK_MODIFY = (By.XPATH, "//p[normalize-space(text())='team_virtual_network_modify_04']")
+    
+    NET_SUBNET_MODIFY_NAME = (By.XPATH, "//td[normalize-space(.)='team_subnet_modify_04']")
+    NET_SUBNET_TEAM4_MODIFY = (By.XPATH, "//p[normalize-space(text())='team_subnet_modify_04']")
+    
     NET_INTERFACE_MODIFY_NAME = (By.XPATH, "//td[normalize-space(.)='team4_modify_interface']")
     NET_INTERFACE_TEAM4_MODIFY = (By.XPATH, "//p[normalize-space(text())='team4_modify_interface']")
     
     NET_CHECK_TEAM4_INTERFACE = (By.XPATH, "//p[normalize-space(text())='team4_interface']")
     NET_CHECK_TEAM4_SUBNET = (By.XPATH, "//p[normalize-space(text())='team4_subnet']")
+    NET_CHECK_CREATED_SUBNET = (By.XPATH, "//p[normalize-space(text())='team_subnet_04']")
+    NET_CHECK_CREATED_VIRTUAL_NETWORK = (By.XPATH, "//p[normalize-space(text())='team_virtual_network_04']")
+    
 
     # 리소스 현황
     LABEL_ACTIVE_BUCKET = (By.XPATH, "//*[normalize-space()='활성버킷']")
