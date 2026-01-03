@@ -19,24 +19,21 @@ def do_login(driver):
 
     wait.until(EC.presence_of_element_located((By.NAME, "loginId"))).send_keys(user)
     wait.until(EC.presence_of_element_located((By.NAME, "password"))).send_keys(pwd)
-    submit_locator = (By.CSS_SELECTOR, "button[type='submit']")
     
     # 로그인 버튼 20번 반복
     for i in range(20):
         try:
-            wait.until(EC.element_to_be_clickable(submit_locator)).click()
-            if driver.current_url == "https://qatrack.elice.io/eci/home":
+            wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, "button[type='submit']"))).click()
+            if wait.until(EC.invisibility_of_element_located((By.NAME, "loginId"))):
                 break
             else:
-                wait.until(EC.element_to_be_clickable(submit_locator)).click()
                 time.sleep(0.5)
-                
         except Exception:
             raise
 
-def fetch_access_token(driver):
+def fetch_access_token(driver): 
     wait = WebDriverWait(driver, 15)
-
+    
     wait.until(lambda d: d.execute_script(
         "return window.localStorage.getItem('accessToken') !== null;"
     ))
