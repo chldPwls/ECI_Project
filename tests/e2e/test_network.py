@@ -148,11 +148,42 @@ def test_virtual_network_modify_name(e2e_driver):
     
     assert network_page.wait_presence(L.NET_VIRTUAL_NETWORK_MODIFY).text == "team_virtual_network_modify_04", "이름과 내용이 일치하지않습니다"
 
+def test_virtual_network_firewall_check(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.virtual_network_firewall_tab()
+    
+    # "규칙 추가" 모달의 주요 텍스트들이 보이는지 검증
+    assert network_page.wait_presence(L.NET_FIREWALL_LABEL_PROTOCOL), "프로토콜 라벨이 보이지 않음"
+    assert network_page.wait_presence(L.NET_FIREWALL_LABEL_SOURCE), "소스 라벨이 보이지 않음"
+    assert network_page.wait_presence(L.NET_FIREWALL_LABEL_DESTINATION), "대상 라벨이 보이지 않음"
+    assert network_page.wait_presence(L.NET_FIREWALL_LABEL_PORT), "포트 라벨이 보이지 않음"
+    assert network_page.wait_presence(L.NET_FIREWALL_LABEL_ACTION), "액션 라벨이 보이지 않음"
+    assert network_page.wait_presence(L.NET_FIREWALL_LABEL_DESCRIPTION), "설명 라벨이 보이지 않음"
+
+def test_virtual_network_firewall_cancel(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.virtual_network_firewall_cancel()
+    
+    assert network_page.wait_presence(L.NET_VIRTUAL_NETWORK_MODIFY).text == "team_virtual_network_modify_04", "이름과 내용이 일치하지않습니다"
+
 def test_virtual_network_modify_cancel(e2e_driver):
     network_page = NetworkPage(e2e_driver)
     network_page.modify_virtual_network_cancel()
     
     assert network_page.wait_presence(L.NET_VIRTUAL_NETWORK_MODIFY).text == "team_virtual_network_modify_04", "이름과 내용이 일치하지않습니다"
+
+def test_virtual_network_firewall_add(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.virtual_network_firewall_add_1()
+    
+    assert network_page.wait_presence(L.NET_FIREWALL_CHANGE_ORDER), "순서 변경 버튼이 보이지 않음"
+
+def test_virtual_network_firewall_order_change(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.virtual_network_firewall_add_2()
+    network_page.virual_network_firewall_order_change()
+    
+    assert network_page.wait_presence(L.NET_FIREWALL_ROW_1_PROTOCOL).text == "TCP", "순서 변경 버튼이 보이지 않음"
 
 def test_virtual_network_delete(e2e_driver):
     network_page = NetworkPage(e2e_driver)

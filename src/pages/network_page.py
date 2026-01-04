@@ -82,7 +82,7 @@ class NetworkPage(BasePage):
         self.wait_clickable(L.NET_INPUT_NAME).clear()
         self.wait_clickable(L.NET_INPUT_NAME).send_keys("team_subnet_04")
         self.wait_clickable(L.NET_SUBNET_ATTACHED_VIRTUAL_NETWORK).click()
-        self.wait_clickable(L.NET_ATTACHED_VIRTUAL_NETWORK).click()
+        self.wait_presence(L.NET_ATTACHED_VIRTUAL_NETWORK).click()
         self.wait_clickable(L.NET_CREATE).click()
         logger.info("서브넷 생성 완료")
     
@@ -151,6 +151,57 @@ class NetworkPage(BasePage):
         self.wait_clickable(L.NET_EDIT).click()
         self.wait_clickable(L.NET_CANCEL).click()
         logger.info("가상 네트워크 이름 수정 취소 완료")
+
+    def virtual_network_firewall_tab(self):
+        self.wait_clickable(L.NET_MENU).click()
+        self.wait_clickable(L.NET_VIRTUAL_NETWORK_TAB).click()
+        self.wait_clickable(L.NET_VIRTUAL_NETWORK_MODIFY_NAME).click()
+        self.wait_clickable(L.NET_FIREWALL_ADD_BTN).click()
+        logger.info("가상 네트워크 방화벽 추가 버튼 클릭 완료")
+
+    def virtual_network_firewall_cancel(self):
+        self.wait_clickable(L.NET_FIREWALL_BTN_CANCEL).click()
+        self.wait_clickable(L.NET_MENU).click()
+        self.wait_clickable(L.NET_VIRTUAL_NETWORK_TAB).click()
+        self.wait_clickable(L.NET_VIRTUAL_NETWORK_MODIFY_NAME).click()
+        self.wait_clickable(L.NET_FIREWALL_ADD_BTN).click()
+        self.wait_clickable(L.NET_FIREWALL_BTN_CANCEL).click()
+        logger.info("가상 네트워크 방화벽 추가 취소 버튼 클릭 완료")
+
+    def virtual_network_firewall_add_1(self):
+        self.wait_clickable(L.NET_MENU).click()
+        self.wait_clickable(L.NET_VIRTUAL_NETWORK_TAB).click()
+        self.wait_clickable(L.NET_VIRTUAL_NETWORK_MODIFY_NAME).click()
+        self.wait_clickable(L.NET_FIREWALL_ADD_BTN).click()
+        self.wait_clickable(L.NET_FIREWALL_RADIO_PROTOCOL_ALL).click()
+        self.wait_clickable(L.NET_FIREWALL_RADIO_SOURCE).click()
+        self.wait_presence(L.NET_FIREWALL_RADIO_SOURCE).clear()
+        self.wait_presence(L.NET_FIREWALL_RADIO_SOURCE).send_keys("192.168.1.1")
+        self.wait_clickable(L.NET_FIREWALL_RADIO_DESTINATION).click()
+        self.wait_presence(L.NET_FIREWALL_RADIO_DESTINATION).clear()
+        self.wait_presence(L.NET_FIREWALL_RADIO_DESTINATION).send_keys("192.168.1.1")
+        self.wait_clickable(L.NET_FIREWALL_RADIO_ACTION_ACCEPT).click()
+        self.wait_clickable(L.NET_FIREWALL_BTN_ADD_RULE).click()
+        logger.info("가상 네트워크 방화벽1 추가 완료")
+
+    def virtual_network_firewall_add_2(self):
+        self.wait_clickable(L.NET_MENU).click()
+        self.wait_clickable(L.NET_VIRTUAL_NETWORK_TAB).click()
+        self.wait_clickable(L.NET_VIRTUAL_NETWORK_MODIFY_NAME).click()
+        self.wait_clickable(L.NET_FIREWALL_ADD_BTN).click()
+        self.wait_clickable(L.NET_FIREWALL_RADIO_PROTOCOL_TCP).click()
+        self.wait_clickable(L.NET_FIREWALL_RADIO_ACTION_ACCEPT).click()
+        self.wait_clickable(L.NET_FIREWALL_BTN_ADD_RULE).click()
+        logger.info("가상 네트워크 방화벽2 추가 완료")
+
+    def virual_network_firewall_order_change(self):
+        self.wait_clickable(L.NET_MENU).click()
+        self.wait_clickable(L.NET_VIRTUAL_NETWORK_TAB).click()
+        self.wait_clickable(L.NET_VIRTUAL_NETWORK_MODIFY_NAME).click()
+        self.wait_clickable(L.NET_FIREWALL_CHANGE_ORDER).click()
+        self.wait_clickable(L.NET_FIREWALL_DOWN_ORDER).click()
+        self.wait_clickable(L.NET_DONE).click()
+        logger.info("가상 네트워크 방화벽 순서 변경 완료")
 
     def delete_virtual_network(self):
         self.wait_clickable(L.NET_MENU).click()

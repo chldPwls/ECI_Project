@@ -52,7 +52,7 @@ def network_with_interface(resource_manager):
             "attached_network_id": network_body["id"],
         }
     )
-    
+    # 3. network interface 생성
     interface_code, interface_body = resource_manager(
         path="/user/resource/network/network_interface",
         json={
@@ -66,6 +66,7 @@ def network_with_interface(resource_manager):
 
 @pytest.fixture(scope="function")
 def network_with_virtual_network(resource_manager):
+    # 1. virtual network 생성
     network_code, network_body = resource_manager(
         path="/user/resource/network/virtual_network",
         json={
@@ -78,6 +79,7 @@ def network_with_virtual_network(resource_manager):
 
 @pytest.fixture(scope="function")
 def network_with_ip(resource_manager):
+    # 1. public ip 생성
     ip_code, ip_body = resource_manager(
         path="/user/resource/network/public_ip",
         json={

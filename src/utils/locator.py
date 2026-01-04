@@ -27,13 +27,13 @@ class OSLocator:
     OS_DASH_BTN_USER_MANAGE = (By.XPATH, "//button[normalize-space()='사용자 관리']")
     
 class NetworkLocator:
+    # 네트워크 탭
     NET_MENU = (By.XPATH, "//span[normalize-space()='네트워크']/ancestor::*[@role='button'][1]")
-    
     NET_VIRTUAL_NETWORK_TAB = (By.XPATH, "//span[normalize-space(.)='가상 네트워크']")
     NET_SUBNET_TAB = (By.XPATH, "//span[normalize-space(.)='서브넷']")
     NET_NETWORK_INTERFACE_TAB = (By.XPATH, "//span[normalize-space(.)='네트워크 인터페이스']")
     NET_PUBLIC_IP_TAB = (By.XPATH, "//span[normalize-space(.)='공인 IP']")
-    
+    # 네트워크 검증 요소
     NET_NAME_TH = (By.XPATH, "//th[normalize-space(.)='이름']")
     NET_STATUS_TH = (By.XPATH, "//th[normalize-space(.)='상태']")
     NET_PURPOSE_TH = (By.XPATH, "//th[normalize-space(.)='목적']")
@@ -44,16 +44,16 @@ class NetworkLocator:
     NET_CREATED_AT_TH = (By.XPATH, "//th[normalize-space(.)='생성일']")
     NET_NET_CIDR_TH = (By.XPATH, "//th[normalize-space(.)='네트워크 CIDR']")
     NET_VXLAN_VNI_TH = (By.XPATH, "//th[normalize-space(.)='VXLAN VNI']")
-
+    # 여러 버튼들
     NET_CREATE_BTN = (By.XPATH, "//*[@data-testid='plusIcon']")
-    
     NET_CREATE = (By.XPATH, "//button[normalize-space()='생성']")
     NET_CANCEL = (By.XPATH, "//button[normalize-space()='취소']")
     NET_EDIT = (By.XPATH, "//button[normalize-space()='수정']")
     NET_DELETE = (By.XPATH, "//button[normalize-space()='삭제']")
     _NET_DELETE = (By.XPATH, "//button[contains(@class,'MuiButton-containedError') and normalize-space()='삭제']")
     NET_SAVE = (By.XPATH, "//button[normalize-space()='저장']")
-    
+    NET_DONE = (By.XPATH, "//button[normalize-space()='완료']")
+    # 네트워크 인터페이스 검증 요소
     NET_INTERFACE_ATTACHED_SUBNET = (By.XPATH, "//div[@role='combobox' and @id='mui-component-select-attachedSubnetId']")
     NET_SUBNET_ATTACHED_VIRTUAL_NETWORK = (By.XPATH, "//div[@role='combobox' and @id='mui-component-select-attachedNetworkId']")
 
@@ -77,7 +77,33 @@ class NetworkLocator:
     NET_CHECK_CREATED_SUBNET = (By.XPATH, "//p[normalize-space(text())='team_subnet_04']")
     NET_CHECK_CREATED_VIRTUAL_NETWORK = (By.XPATH, "//p[normalize-space(text())='team_virtual_network_04']")
     
+    # 방화벽 규칙 추가 모달
+    NET_FIREWALL_LABEL_PROTOCOL = (By.XPATH, "//div[@role='dialog']//legend[contains(text(), '프로토콜')]")
+    NET_FIREWALL_LABEL_SOURCE = (By.XPATH, "//div[@role='dialog']//label[contains(text(), '소스')]")
+    NET_FIREWALL_LABEL_DESTINATION = (By.XPATH, "//div[@role='dialog']//label[contains(text(), '대상')]")
+    NET_FIREWALL_LABEL_PORT = (By.XPATH, "//div[@role='dialog']//label[contains(text(), '포트')]")
+    NET_FIREWALL_LABEL_ACTION = (By.XPATH, "//div[@role='dialog']//legend[contains(text(), '액션')]")
+    NET_FIREWALL_LABEL_DESCRIPTION = (By.XPATH, "//div[@role='dialog']//label[contains(text(), '설명')]")
+    NET_FIREWALL_RADIO_PROTOCOL_ALL = (By.XPATH, "//div[@role='dialog']//label[.//input[@name='proto' and @value='ALL']]") #프로토콜
+    NET_FIREWALL_RADIO_PROTOCOL_TCP = (By.XPATH, "//div[@role='dialog']//label[.//input[@name='proto' and @value='TCP']]") #프로토콜
+    NET_FIREWALL_RADIO_PROTOCOL_UDP = (By.XPATH, "//div[@role='dialog']//label[.//input[@name='proto' and @value='UDP']]") #프로토콜
+    NET_FIREWALL_RADIO_PROTOCOL_ICMP = (By.XPATH, "//div[@role='dialog']//label[.//input[@name='proto' and @value='ICMP']]") #프로토콜
+    NET_FIREWALL_RADIO_SOURCE = (By.XPATH, "//div[@role='dialog']//input[@name='source']") #소스
+    NET_FIREWALL_RADIO_DESTINATION = (By.XPATH, "//div[@role='dialog']//input[@name='destination']") #대상
+    NET_FIREWALL_RADIO_PORT_START = (By.XPATH, "//div[@role='dialog']//input[@name='port']") #포트
+    NET_FIREWALL_RADIO_PORT_END = (By.XPATH, "//div[@role='dialog']//input[@name='portEnd']") #포트
 
+    NET_FIREWALL_RADIO_ACTION_ACCEPT = (By.XPATH, "//div[@role='dialog']//input[@name='action' and @value='ACCEPT']") #액션
+    NET_FIREWALL_RADIO_ACTION_DROP = (By.XPATH, "//div[@role='dialog']//input[@name='action' and @value='DROP']") #액션
+    NET_FIREWALL_RADIO_DESCRIPTION = (By.XPATH, "//div[@role='dialog']//input[@name='description']") #설명
+    NET_FIREWALL_BTN_ADD_RULE = (By.XPATH, "//div[@role='dialog']//button[normalize-space()='규칙 추가']") # 모달 하단 버튼
+    NET_FIREWALL_BTN_CANCEL = (By.XPATH, "//div[@role='dialog']//button[normalize-space()='취소']")
+    NET_FIREWALL_ADD_BTN = (By.XPATH, "//button[normalize-space()='첫 번째 규칙 추가']") 
+
+    NET_FIREWALL_CHANGE_ORDER = (By.XPATH, "//button[normalize-space()='순서 변경']")
+    NET_FIREWALL_DOWN_ORDER = (By.XPATH, "//button[@aria-label='아래로 이동']")
+    NET_FIREWALL_UP_ORDER = (By.XPATH, "//button[@aria-label='위로 이동']")
+    NET_FIREWALL_ROW_1_PROTOCOL = (By.XPATH, "//tbody/tr[1]/td[2]")
     # 리소스 현황
     LABEL_ACTIVE_BUCKET = (By.XPATH, "//*[normalize-space()='활성버킷']")
     LABEL_USER = (By.XPATH, "//*[normalize-space()='사용자']")
