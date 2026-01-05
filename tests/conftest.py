@@ -1,12 +1,12 @@
 import time
 import logging
 import pytest
+from dotenv import load_dotenv
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from src.api.api_method import api_post, api_delete
 from src.auth.get_token import get_valid_token
 from src.api.object_fixture import *
-from src.utils.object_utils import *
 
 BASE_URL = "https://portal.gov.elice.cloud/api"
 logger = logging.getLogger(__name__)
@@ -15,7 +15,7 @@ def _chrome_options():
     options = Options()
     # options.binary_location = "/usr/bin/chromium"
     
-    # options.add_argument("--headless=new")
+    options.add_argument("--headless=new")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--window-size=1920,1080")

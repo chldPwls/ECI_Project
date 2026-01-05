@@ -1,9 +1,7 @@
 from selenium.webdriver.common.by import By
 
 class InfraLocator:
-    # Infra : sidebar
     INF_MENU = (By.CSS_SELECTOR, "[data-testid='serverIcon']")
-
     INF_REGION_TAB = (By.XPATH, "//span[normalize-space()='리전']/ancestor::*[@role='button'][1]")
     INF_ZONE_TAB = (By.XPATH, "//span[normalize-space()='영역']/ancestor::*[@role='button'][1]")
     INF_INSTANCE_TYPE_TAB = (By.XPATH, "//span[normalize-space()='인스턴스 유형']/ancestor::*[@role='button'][1]")
@@ -11,7 +9,6 @@ class InfraLocator:
     INF_NOTICE_TAB = (By.XPATH, "//span[normalize-space()='공지']/ancestor::*[@role='button'][1]")
     INF_RESOURCE_STATUS_TAB = (By.XPATH, "//span[normalize-space()='리소스 현황']/ancestor::*[@role='button'][1]")
 
-# Object Storage Locator
 class OSLocator:
     # 사이드 바
     OS_MENU = (By.CSS_SELECTOR, "[data-testid='box-archiveIcon']")
@@ -21,105 +18,66 @@ class OSLocator:
 
     # 대시보드
     OS_DASH_TITLE_OVERVIEW = (By.XPATH, "//h5[normalize-space()='오브젝트 스토리지 개요']")
-
     OS_DASH_BTN_CREATE = (By.XPATH, "//button[normalize-space()='생성']")
     OS_DASH_BTN_BUCKET_MANAGE = (By.XPATH, "//button[normalize-space()='버킷 관리']")
     OS_DASH_BTN_USER_MANAGE = (By.XPATH, "//button[normalize-space()='사용자 관리']")
-    
-    # 리소스 현황
     LABEL_ACTIVE_BUCKET = (By.XPATH, "//*[normalize-space()='활성버킷']")
     LABEL_USER = (By.XPATH, "//*[normalize-space()='사용자']")
     LABEL_TOTAL_USAGE = (By.XPATH, "//*[normalize-space()='총 사용량']")
-#####################################
+
     # 버킷
     OS_BUCKET_TITLE = (By.XPATH, "//h5[normalize-space()='버킷']")
-
-    # "버킷 생성" 버튼
     OS_BUCKET_BTN_CREATE = (By.XPATH, "//button[normalize-space()='버킷 생성']")
-
-#####################################
-    # 버킷 생성 화면
     OS_BUCKET_CREATE_TITLE = (By.XPATH, "//h5[normalize-space()='버킷 생성']")
 
-    # --- inputs (가장 안정적인 건 name 속성) ---
     OS_BUCKET_CREATE_INPUT_NAME = (By.CSS_SELECTOR, "input[name='name']")
-    OS_BUCKET_CREATE_INPUT_SIZE_GIB = (By.CSS_SELECTOR, "input[name='sizeGib']")
     OS_BUCKET_CREATE_TEXTAREA_DESC = (By.CSS_SELECTOR, "textarea[name='description']")
     OS_BUCKET_CREATE_SELECT_ZONE = (By.CSS_SELECTOR, "select[name='zoneId']")
+    OS_BUCKET_CREATE_INPUT_SIZE = (By.CSS_SELECTOR, "input[name='sizeGib']")
 
-    # helper text (검증 메시지)
-    OS_BUCKET_CREATE_HELP_NAME = (By.XPATH, "//p[normalize-space()='소문자, 숫자, 하이픈만 사용 가능합니다']")
-    OS_BUCKET_CREATE_HELP_SIZE = (By.XPATH, "//p[normalize-space()='최소 10 GiB 이상 설정해야 합니다']")
-
-    # buttons
     OS_BUCKET_CREATE_BTN_SUBMIT = (By.XPATH, "//button[@type='submit' and normalize-space()='버킷 생성하기']")
     OS_BUCKET_CREATE_BTN_CANCEL = (By.XPATH, "//button[@type='button' and normalize-space()='취소']")
-#####################################
-    OS_BUCKET_DETAIL_TITLE = (By.CSS_SELECTOR, "h5")  # 상세 상단 bucket-name
+
+    OS_BUCKET_DETAIL_TITLE = (By.CSS_SELECTOR, "h5")
     OS_BUCKET_DETAIL_BTN_DELETE = (By.XPATH, "//button[normalize-space()='삭제']")
     OS_BUCKET_DETAIL_BTN_EDIT = (By.XPATH, "//button[normalize-space()='수정']")
-    OS_BUCKET_PERMISSION_BTN_CREATE = (By.XPATH, "//button[normalize-space()='권한 생성']")
 
+    OS_BUCKET_EDIT_TITLE = (By.XPATH, "//nav//p[normalize-space()='수정']")
     BUCKET_EDIT_INPUT_NAME = (By.CSS_SELECTOR, "input[name='name']")
     BUCKET_EDIT_BTN_SAVE = (By.XPATH, "//button[@type='submit' and normalize-space()='저장']")
     BUCKET_EDIT_BTN_CANCEL = (By.XPATH, "//button[normalize-space()='취소']")
 
-    # 상세 정보 값 / 복사 버튼
-    BUCKET_EDIT_TEXT_ID = (By.XPATH, "//p[normalize-space()='ID']/following::p[1]")
-    BUCKET_EDIT_BTN_COPY_ID = (By.XPATH, "//p[normalize-space()='ID']/following::button[@aria-label='복사'][1]")
+    BUCKET_BTN_COPY_ID = (By.XPATH, "//p[normalize-space()='ID']/following::button[@aria-label='복사'][1]")
+    BUCKET_BTN_COPY_BUCKETNAME = (By.XPATH, "//p[normalize-space()='버킷 이름']/following::button[@aria-label='복사'][1]")
+    COPIED_TOAST = (By.XPATH, "//*[contains(., '복사되었습니다')]")
 
-    BUCKET_EDIT_TEXT_BUCKETNAME = (By.XPATH, "//p[normalize-space()='버킷 이름']/following::p[1]")
-    BUCKET_EDIT_BTN_COPY_BUCKETNAME = (By.XPATH, "//p[normalize-space()='버킷 이름']/following::button[@aria-label='복사'][1]")
+    BUCKET_DELETE_CANCEL_BTN = (
+        By.XPATH,
+        "//div[@role='dialog' and .//h2[normalize-space()='버킷 삭제']]//button[normalize-space()='취소']"
+    )
+    BUCKET_DELETE_DELETE_BTN = (
+        By.XPATH,
+        "//div[@role='dialog' and .//h2[normalize-space()='버킷 삭제']]//button[normalize-space()='삭제']"
+    )
 
-    # 화면 확인용
-    OS_BUCKET_EDIT_TITLE = (By.XPATH, "//nav//p[normalize-space()='수정']")
-    
+    OS_BUCKET_PERMISSION_BTN_CREATE = (By.XPATH, "//button[normalize-space()='권한 생성']")
     DIALOG_PERMISSION_TITLE = (By.XPATH, "//div[@role='dialog' and .//h2[normalize-space()='권한 생성']]")
+
     DIALOG_USER_DROPDOWN_BTN = (
         By.XPATH,
         "//div[@role='dialog' and .//h2[normalize-space()='권한 생성']]"
         "//button[contains(@class,'MuiAutocomplete-popupIndicator') or @title='Open' or @aria-label='Open']"
     )
-
-    # Autocomplete listbox (Popper는 dialog 밖에 붙는 경우가 많아서 role=listbox 기반이 안전)
     DIALOG_USER_LISTBOX = (By.XPATH, "//ul[@role='listbox']")
-
-    # listbox 첫 번째 option
     DIALOG_USER_FIRST_OPTION = (By.XPATH, "//ul[@role='listbox']//li[@role='option'][1]")
 
-    # (선택) 옵션이 없을 때 메시지(있으면)
-    DIALOG_USER_NO_OPTION = (By.XPATH, "//ul[@role='listbox']//li[normalize-space()='No options' or contains(., '없')]")
     DIALOG_BTN_CANCEL = (
         By.XPATH,
-        "//div[@role='dialog' and .//h2[normalize-space()='권한 생성']]"
-        "//button[normalize-space()='취소']"
+        "//div[@role='dialog' and .//h2[normalize-space()='권한 생성']]//button[normalize-space()='취소']"
     )
-
     DIALOG_BTN_CREATE = (
         By.XPATH,
-        "//div[@role='dialog' and .//h2[normalize-space()='권한 생성']]"
-        "//button[normalize-space()='생성']"
-    )
-
-    # 사용자 선택 Autocomplete input
-    INPUT_USER_SEARCH = (
-        By.XPATH,
-        "//div[@role='dialog' and .//h2[normalize-space()='권한 생성']]"
-        "//input[@placeholder='사용자 이름 또는 ID로 검색']"
-    )
-
-    # 권한 선택 Select (현재는 '읽기/쓰기' 텍스트를 가진 combobox div가 클릭 타겟)
-    SELECT_PERMISSION = (
-        By.XPATH,
-        "//div[@role='dialog' and .//h2[normalize-space()='권한 생성']]"
-        "//label[normalize-space()='권한 선택']/following::*[@role='combobox'][1]"
-    )
-    
-    BTN_CREATE_PERMISSION = (
-        By.XPATH,
-        "//h6[normalize-space()='사용자 권한']"
-        "/ancestor::*[self::div or self::section or self::article][1]"
-        "//button[.//span[normalize-space()='권한 생성'] or normalize-space()='권한 생성']"
+        "//div[@role='dialog' and .//h2[normalize-space()='권한 생성']]//button[normalize-space()='생성']"
     )
 
     SNACKBAR_MESSAGE = (
@@ -127,39 +85,105 @@ class OSLocator:
         "//div[contains(@class,'MuiSnackbar')]//div[@role='alert']"
         "//*[contains(@class,'MuiSnackbarContent-message') and normalize-space()]"
     )
-    
-    def BTN_VIEW_ACCESS_KEY_IN_ROW(user: str):
-        return (
-            By.XPATH,
-            "//table[.//thead//th[normalize-space()='사용자']]"
-            f"//tbody//tr[.//td[1]//p[normalize-space()='{user}']]"
-            "//button[@aria-label='액세스 키 보기' or .//*[@data-testid='keyIcon']]"
-        )
 
-    def BTN_DELETE_PERMISSION_IN_ROW(user: str):
-        return (
-            By.XPATH,
-            "//table[.//thead//th[normalize-space()='사용자']]"
-            f"//tbody//tr[.//td[1]//p[normalize-space()='{user}']]"
-            "//button[@aria-label='권한 삭제' or .//*[@data-testid='trashIcon']]"
-        )
+    GRANT_ACCESS_KEY_BTN = (By.XPATH, "//button[@aria-label='액세스 키 보기' or .//*[@data-testid='keyIcon']]")
+    ACCESS_KEY_COPY = (
+        By.XPATH,
+        "//div[@role='dialog' and .//h2[contains(.,'액세스 키')]]"
+        "//p[normalize-space(.)='액세스 키']/following-sibling::div//button"
+    )
+    SECRET_KEY_COPY = (
+        By.XPATH,
+        "//div[@role='dialog' and .//h2[contains(.,'액세스 키')]]"
+        "//p[normalize-space(.)='시크릿 키']/following-sibling::div//button"
+    )
+    SECRET_KEY_CLOSE = (
+        By.XPATH,
+        "//div[@role='dialog' and .//h2[contains(.,'액세스 키')]]//button[normalize-space(.)='닫기']"
+    )
 
+    GRANT_DELETE_BTN = (By.XPATH, "//button[@aria-label='권한 삭제' or .//*[@data-testid='trashIcon']]")
+    GRANT_DELETE_DIALOG_CANCEL_BTN = (
+        By.XPATH,
+        "//div[@role='dialog' and .//h2[normalize-space()='권한 삭제']]//button[normalize-space()='취소']"
+    )
+    GRANT_DELETE_DIALOG_DELETE_BTN = (
+        By.XPATH,
+        "//div[@role='dialog' and .//h2[normalize-space()='권한 삭제']]//button[normalize-space()='삭제']"
+    )
 ##############user#######################
     OS_USERS_TITLE = (By.XPATH, "//h5[normalize-space()='사용자']")
 
-    # 사용자 생성 버튼
-    BTN_CREATE_USER = (By.XPATH, "//button[.//span[normalize-space()='사용자 생성'] or normalize-space()='사용자 생성']")
+    CREATE_USER_BTN = (By.XPATH, "//button[.//span[normalize-space()='사용자 생성'] or normalize-space()='사용자 생성']")
+    CREATE_USER_NAME_INPUT = (By.CSS_SELECTOR, "input[name='name']")
+    CREATE_USER_TAGS_TEXTAREA = (By.CSS_SELECTOR, "textarea[name='tags']")
+    CREATE_USER_CREATE_BTN = (By.CSS_SELECTOR, "button[type='submit']")
+    CREATE_USER_CANCEL_BTN = (By.XPATH, "//button[normalize-space()='취소' and @type='button']")
 
-    # 사용자 테이블(헤더에 '사용자 이름'이 있는 테이블)
-    TABLE_USERS = (
+    USERS_TABLE = (By.XPATH, "//table[contains(@class,'MuiTable-root')]")
+    TABLE_ROWS = (By.CSS_SELECTOR, "tbody tr")
+    USERNAME_IN_ROW = (By.CSS_SELECTOR, "td:nth-child(1) p")
+    CREATED_AT_IN_ROW = (By.CSS_SELECTOR, "td:nth-child(3) p")
+
+    USER_DETAIL_TITLE = (By.XPATH, "//nav//button[normalize-space()='사용자']/following::h5[1]")
+    USER_DETAIL_BTN_DELETE = (By.XPATH, "//nav//button[normalize-space()='사용자']/following::button[normalize-space()='사용자 삭제'][1]")
+
+    USER_PERMISSION_BTN_ADD = (By.XPATH,"//h6[normalize-space()='사용자 권한']/following::button[normalize-space()='권한 추가'][1]")
+    USER_PERMISSION_CANCEL_BTN = (By.XPATH, ".//button[normalize-space()='취소']")
+    USER_PERMISSION_SUBMIT_BTN = (
         By.XPATH,
-        "//table[.//thead//th[normalize-space()='사용자 이름']]"
+        "//div[@role='dialog' and .//h2[contains(normalize-space(),'권한')]]"
+        "//button[normalize-space()='생성']"
     )
 
-    # 테이블 헤더 컬럼들
-    TH_USER_NAME = (By.XPATH, "//table[.//thead//th[normalize-space()='사용자 이름']]//thead//th[normalize-space()='사용자 이름']")
-    TH_STATUS    = (By.XPATH, "//table[.//thead//th[normalize-space()='사용자 이름']]//thead//th[normalize-space()='상태']")
-    TH_CREATED_AT= (By.XPATH, "//table[.//thead//th[normalize-space()='사용자 이름']]//thead//th[normalize-space()='생성일']")
+    USER_OBJECT_STORAGE_SELECT = (
+        By.XPATH,
+        "//div[@role='dialog' or contains(@class,'MuiDialog-root')]"
+        "//label[normalize-space()='오브젝트 스토리지']"
+        "/following::*[@role='combobox'][1]"
+    )
+    USER_PERMISSION_SELECT = (
+        By.XPATH,
+        "//div[@role='dialog' or contains(@class,'MuiDialog-root')]"
+        "//label[normalize-space()='권한']"
+        "/following::*[@role='combobox'][1]"
+    )
+    ACTIVE_LIST = (By.XPATH, "(//ul[@role='listbox' or @role='menu'])[last()]")
+    FIRST_ENABLED_OPTION = (
+        By.XPATH,
+        "((//ul[@role='listbox' or @role='menu'])[last()]"
+        "//li[not(@aria-disabled='true') and not(contains(@class,'Mui-disabled'))])[1]"
+    )
+    USER_GRANT_EDIT_BTN = (
+        By.XPATH,
+        "//h6[normalize-space()='사용자 권한']/following::table[1]"
+        "//button[@aria-label='권한 수정' or .//*[@data-testid='pen-to-squareIcon']][1]"
+    )
+    USER_GRANT_EDIT_PERMISSION_SELECT = (
+        By.XPATH,
+        "//div[@role='dialog']"
+        "//label[normalize-space()='권한']/following::div[@role='combobox'][1]"
+    )
+    USER_GRANT_EDIT_PERMISSION_SECOND_OPTION = (By.XPATH, "(//ul[@role='listbox']/li)[2]")
+    USER_GRANT_EDIT_SAVE_BTN = (
+        By.XPATH,
+        "//div[@role='dialog']//button[@type='submit' and normalize-space()='저장']"
+    )
+    GRANT_DIALOG = (By.XPATH, "//div[@role='dialog']")
+    USER_DETAIL_BTN_EDIT = (
+        By.XPATH,
+        "//button[normalize-space()='사용자 삭제']/ancestor::div[contains(@class,'MuiStack-root')][1]"
+        "//button[normalize-space()='수정']"
+    )
+    USER_EDIT_CANCEL_BTN = (
+        By.XPATH,
+        "//form//button[@type='button' and normalize-space()='취소']"
+    )
+    USER_DELETE_DELETE_BTN = (
+        By.XPATH,
+        "//div[@role='dialog' and .//h2[normalize-space()='사용자 삭제']]"
+        "//button[normalize-space()='삭제']"
+    )
 
 class NetworkLocator:
     NET_MENU = (By.XPATH, "//span[normalize-space()='네트워크']/ancestor::*[@role='button'][1]")

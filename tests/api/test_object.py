@@ -1,6 +1,6 @@
 import pytest
 import random
-from src.utils.object_utils import *
+from src.utils.object_utils import generate_bucket_name, wait_until_grant_activated, negative_post_cleanup
 import src.api.api_method as api_method
 
 # TC-OS-API-001
