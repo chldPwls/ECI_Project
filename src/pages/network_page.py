@@ -3,6 +3,9 @@ from src.utils.locator import NetworkLocator as L
 import logging
 logger = logging.getLogger(__name__)
 
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.common.action_chains import ActionChains
+
 class NetworkPage(BasePage):
     def __init__(self, driver, timeout=10):
         super().__init__(driver, timeout)
@@ -174,13 +177,16 @@ class NetworkPage(BasePage):
         self.wait_clickable(L.NET_VIRTUAL_NETWORK_MODIFY_NAME).click()
         self.wait_clickable(L.NET_FIREWALL_ADD_BTN).click()
         self.wait_clickable(L.NET_FIREWALL_RADIO_PROTOCOL_ALL).click()
-        self.wait_clickable(L.NET_FIREWALL_RADIO_SOURCE).click()
-        self.wait_presence(L.NET_FIREWALL_RADIO_SOURCE).clear()
+        
+        # input clear 이슈 해결을 위해 Keys 활용
+        self.wait_presence(L.NET_FIREWALL_RADIO_SOURCE).send_keys(Keys.CONTROL + "a")
+        self.wait_presence(L.NET_FIREWALL_RADIO_SOURCE).send_keys(Keys.BACK_SPACE)
         self.wait_presence(L.NET_FIREWALL_RADIO_SOURCE).send_keys("192.168.1.1")
-        self.wait_clickable(L.NET_FIREWALL_RADIO_DESTINATION).click()
-        self.wait_presence(L.NET_FIREWALL_RADIO_DESTINATION).clear()
+        
+        self.wait_presence(L.NET_FIREWALL_RADIO_DESTINATION).send_keys(Keys.CONTROL + "a")
+        self.wait_presence(L.NET_FIREWALL_RADIO_DESTINATION).send_keys(Keys.BACK_SPACE)
         self.wait_presence(L.NET_FIREWALL_RADIO_DESTINATION).send_keys("192.168.1.1")
-        self.wait_clickable(L.NET_FIREWALL_RADIO_ACTION_ACCEPT).click()
+        
         self.wait_clickable(L.NET_FIREWALL_BTN_ADD_RULE).click()
         logger.info("가상 네트워크 방화벽1 추가 완료")
 
@@ -188,9 +194,8 @@ class NetworkPage(BasePage):
         self.wait_clickable(L.NET_MENU).click()
         self.wait_clickable(L.NET_VIRTUAL_NETWORK_TAB).click()
         self.wait_clickable(L.NET_VIRTUAL_NETWORK_MODIFY_NAME).click()
-        self.wait_clickable(L.NET_FIREWALL_ADD_BTN).click()
+        self.wait_clickable(L.NET_FIREWALL_ADD_BTN_2).click()
         self.wait_clickable(L.NET_FIREWALL_RADIO_PROTOCOL_TCP).click()
-        self.wait_clickable(L.NET_FIREWALL_RADIO_ACTION_ACCEPT).click()
         self.wait_clickable(L.NET_FIREWALL_BTN_ADD_RULE).click()
         logger.info("가상 네트워크 방화벽2 추가 완료")
 
@@ -210,3 +215,60 @@ class NetworkPage(BasePage):
         self.wait_clickable(L.NET_DELETE).click()
         self.wait_clickable(L._NET_DELETE).click()
         logger.info("가상 네트워크 삭제 완료")
+
+    def public_ip_tab(self):
+        self.wait_clickable(L.NET_MENU).click()
+        self.wait_clickable(L.NET_PUBLIC_IP_TAB).click()
+        logger.info("공인 IP 탭 클릭 완료")
+
+    def click_create_public_ip(self):
+        self.wait_clickable(L.NET_MENU).click()
+        self.wait_clickable(L.NET_PUBLIC_IP_TAB).click()
+        self.wait_clickable(L.NET_CREATE_BTN).click()
+        
+        logger.info("공인 IP 생성 클릭 완료")
+
+    def click_cancel_public_ip(self):
+        self.wait_clickable(L.NET_MENU).click()
+        self.wait_clickable(L.NET_PUBLIC_IP_TAB).click()
+        self.wait_clickable(L.NET_CREATE_BTN).click()
+        self.wait_clickable(L.NET_CANCEL).click()
+        
+        logger.info("공인 IP 생성 취소 클릭 완료")
+
+    def create_public_ip(self):
+        self.wait_clickable(L.NET_MENU).click()
+        self.wait_clickable(L.NET_PUBLIC_IP_TAB).click()
+        self.wait_clickable(L.NET_CREATE_BTN).click()
+        self.wait_clickable(L.NET_CREATE).click()
+        logger.info("공인 IP 생성 완료")
+
+    def modify_public_ip_interface(self):
+        self.wait_clickable(L.NET_MENU).click()
+        self.wait_clickable(L.NET_PUBLIC_IP_TAB).click()
+        self.wait_clickable(L.NET_PUBLIC_IP_NAME_TD).click()
+        self.wait_clickable(L.NET_EDIT).click()
+        self.wait_clickable(L.NET_PUBLIC_IP_ATTACHED_INTERFACE).click()
+        self.wait_clickable(L.NET_ATTACHED_INTERFACE).click()
+        self.wait_clickable(L.NET_PUBLIC_IP_SAVE).click()
+        logger.info("공인 IP 인터페이스 수정 완료")
+
+    def modify_public_ip_cancel(self):
+        self.wait_clickable(L.NET_MENU).click()
+        self.wait_clickable(L.NET_PUBLIC_IP_TAB).click()
+        self.wait_clickable(L.NET_PUBLIC_IP_NAME_TD).click()
+        self.wait_clickable(L.NET_EDIT).click()
+        self.wait_clickable(L.NET_CANCEL).click()
+        logger.info("공인 IP 인터페이스 수정 취소 완료")
+
+    def modify_public_ip_delete(self):
+        input_element = self.wait_presence(L.NET_PUBLIC_IP_ATTACHED_INTERFACE)
+        self.wait_clickable(L.NET_MENU).click()
+        self.wait_clickable(L.NET_PUBLIC_IP_TAB).click()
+        self.wait_clickable(L.NET_PUBLIC_IP_NAME_TD).click()
+        self.wait_clickable(L.NET_EDIT).click()
+        ActionChains(self.driver).move_to_element(input_element).perform()
+        self.wait_clickable(L.NET_BTN_DELETE_CHIP).click()
+        self.wait_clickable(L.NET_DELETE).click()
+        self.wait_clickable(L._NET_DELETE).click()
+        logger.info("공인 IP 인터페이스 수정 삭제 완료")

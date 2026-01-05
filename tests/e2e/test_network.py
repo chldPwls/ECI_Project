@@ -191,3 +191,52 @@ def test_virtual_network_delete(e2e_driver):
     
     assert network_page.wait_invisibility_element(L.NET_VIRTUAL_NETWORK_MODIFY_NAME), "삭제되지않음"
 
+def test_public_ip_load(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.public_ip_tab()
+    
+    assert network_page.wait_presence(L.NET_PUBLIC_IP_TH), "공인 IP 탭이 보이지 않음"
+    assert network_page.wait_presence(L.NET_DDOS_PROTECTION_TH), "DDOS 방어 탭이 보이지 않음"
+    assert network_page.wait_presence(L.NET_STATUS_TH), "상태 탭이 보이지 않음"
+    assert network_page.wait_presence(L.NET_DR_TH), "재해 복구 탭이 보이지 않음"
+    assert network_page.wait_presence(L.NET_CREATED_AT_TH), "생성일 탭이 보이지 않음"
+
+def test_public_ip_create_click(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.click_create_public_ip()
+    
+    assert network_page.wait_visibility_element(L.NET_CREATE), "생성 버튼이 보이지 않음"
+    assert network_page.wait_visibility_element(L.NET_CANCEL), "취소 버튼이 보이지 않음"
+
+def test_public_ip_create_cancel(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.click_cancel_public_ip()
+    
+    assert network_page.wait_invisibility_element(L.NET_CREATE), "생성 버튼이 보이지 않음"
+    assert network_page.wait_invisibility_element(L.NET_CANCEL), "취소 버튼이 보이지 않음"  
+
+def test_public_ip_create(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.create_public_ip()
+    
+    assert network_page.wait_invisibility_element(L.NET_CREATE), "생성 버튼이 보이지 않음"
+    assert network_page.wait_invisibility_element(L.NET_CANCEL), "취소 버튼이 보이지 않음"
+    assert network_page.wait_presence(L.NET_PUBLIC_IP_NAME).text == "61.107.202.236", "이름과 내용이 일치하지않습니다"  
+
+def test_public_ip_modify_interface(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.modify_public_ip_interface()
+    
+    assert network_page.wait_presence(L.NET_PUBLIC_IP_INTERFACE).text == "team04-vm-nic", "이름과 내용이 일치하지않습니다"
+
+def test_public_ip_modify_cancel(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.modify_public_ip_cancel()
+    
+    assert network_page.wait_presence(L.NET_PUBLIC_IP_INTERFACE).text == "team04-vm-nic", "이름과 내용이 일치하지않습니다"
+
+def test_public_ip_delete(e2e_driver):
+    network_page = NetworkPage(e2e_driver)
+    network_page.modify_public_ip_delete()
+    
+    assert network_page.wait_invisibility_element(L.NET_PUBLIC_IP_NAME), "삭제되지않음"

@@ -3,14 +3,33 @@ from selenium.webdriver.common.by import By
 class InfraLocator:
     # Infra : sidebar
     INF_MENU = (By.CSS_SELECTOR, "[data-testid='serverIcon']")
-
+    INF_MENU_TAB = (By.XPATH, "//span[normalize-space()='인프라']/ancestor::*[@role='button'][1]")
     INF_REGION_TAB = (By.XPATH, "//span[normalize-space()='리전']/ancestor::*[@role='button'][1]")
     INF_ZONE_TAB = (By.XPATH, "//span[normalize-space()='영역']/ancestor::*[@role='button'][1]")
     INF_INSTANCE_TYPE_TAB = (By.XPATH, "//span[normalize-space()='인스턴스 유형']/ancestor::*[@role='button'][1]")
     INF_BLOCK_STORAGE_IMAGE_TAB = (By.XPATH, "//span[normalize-space()='블록 스토리지 이미지']/ancestor::*[@role='button'][1]")
     INF_NOTICE_TAB = (By.XPATH, "//span[normalize-space()='공지']/ancestor::*[@role='button'][1]")
     INF_RESOURCE_STATUS_TAB = (By.XPATH, "//span[normalize-space()='리소스 현황']/ancestor::*[@role='button'][1]")
-
+    
+    # 인프라 검증 요소
+    INF_NAME_TH = (By.XPATH, "//th[normalize-space(.)='이름']")
+    INF_ID_TH = (By.XPATH, "//th[normalize-space(.)='ID']")
+    INF_REGION_TH = (By.XPATH, "//th[normalize-space(.)='리전']")
+    INF_REGION_TH_ZONE = (By.XPATH, "//th[normalize-space(.)='영역']")
+    INF_SUB_REGION_TH = (By.XPATH, "//th[normalize-space(.)='보조 영역']")
+    INF_DESCRIPTION_TH = (By.XPATH, "//th[normalize-space(.)='설명']")
+    INF_CPU_TH = (By.XPATH, "//th[normalize-space(.)='CPU']")
+    INF_MEMORY_TH = (By.XPATH, "//th[normalize-space(.)='메모리']")
+    INF_PRICE_TH = (By.XPATH, "//th[normalize-space(.)='가격']")
+    INF_SIZE_TH = (By.XPATH, "//th[normalize-space(.)='크기']")
+    INF_KEYWORD_TH = (By.XPATH, "//th[normalize-space(.)='키워드']")
+    INF_CREATED_AT_TH = (By.XPATH, "//th[normalize-space(.)='생성일']")
+    INF_UPDATED_AT_TH = (By.XPATH, "//th[normalize-space(.)='수정된 날짜']")
+    INF_TITLE_TH = (By.XPATH, "//th[normalize-space(.)='제목']")
+    INF_CHECK_TITLE = (By.XPATH, "//h5[contains(@class, 'MuiTypography-h5')]")
+    INF_REFRESH_BTN = (By.XPATH, "//button[normalize-space(.)='새로고침']")
+    INF_LAST_UPDATED_TEXT = (By.XPATH, "//p[contains(., '마지막 업데이트')]") 
+    INF_NOTICE_SPECIFIC_PAGE = (By.XPATH, "//tbody/tr[1]/td[1]")
 # Object Storage Locator
 class OSLocator:
     # 사이드 바
@@ -44,6 +63,9 @@ class NetworkLocator:
     NET_CREATED_AT_TH = (By.XPATH, "//th[normalize-space(.)='생성일']")
     NET_NET_CIDR_TH = (By.XPATH, "//th[normalize-space(.)='네트워크 CIDR']")
     NET_VXLAN_VNI_TH = (By.XPATH, "//th[normalize-space(.)='VXLAN VNI']")
+    NET_PUBLIC_IP_TH = (By.XPATH, "//th[normalize-space(.)='IP']")
+    NET_DDOS_PROTECTION_TH = (By.XPATH, "//th[normalize-space(.)='DDoS 방어']")
+    
     # 여러 버튼들
     NET_CREATE_BTN = (By.XPATH, "//*[@data-testid='plusIcon']")
     NET_CREATE = (By.XPATH, "//button[normalize-space()='생성']")
@@ -55,10 +77,13 @@ class NetworkLocator:
     NET_DONE = (By.XPATH, "//button[normalize-space()='완료']")
     # 네트워크 인터페이스 검증 요소
     NET_INTERFACE_ATTACHED_SUBNET = (By.XPATH, "//div[@role='combobox' and @id='mui-component-select-attachedSubnetId']")
-    NET_SUBNET_ATTACHED_VIRTUAL_NETWORK = (By.XPATH, "//div[@role='combobox' and @id='mui-component-select-attachedNetworkId']")
+    NET_SUBNET_ATTACHED_VIRTUAL_NETWORK = (By.XPATH, "//input[@role='combobox' and @aria-autocomplete='list']")
+    NET_PUBLIC_IP_ATTACHED_INTERFACE = (By.XPATH, "//input[@role='combobox' and @aria-autocomplete='list']")
+    NET_BTN_DELETE_CHIP = (By.XPATH, "//*[@data-testid='CloseIcon']")
 
     NET_ATTACHED_SUBNET = (By.XPATH, "//li[@role='option' and contains(text(), 'team4_subnet')]")
     NET_ATTACHED_VIRTUAL_NETWORK = (By.XPATH, "//li[@role='option' and contains(text(), 'E2E_team4')]")
+    NET_ATTACHED_INTERFACE = (By.XPATH, "//li[@role='option' and contains(text(), 'team04-vm-nic')]")
     NET_INPUT_NAME = (By.XPATH, "//input[@name='name']")
     NET_INTERFACE_TEAM4 = (By.XPATH, "//td[normalize-space(.)='team4_interface']")
     NET_SUBNET_TEAM4 = (By.XPATH, "//td[normalize-space(.)='team_subnet_04']")
@@ -76,6 +101,10 @@ class NetworkLocator:
     NET_CHECK_TEAM4_SUBNET = (By.XPATH, "//p[normalize-space(text())='team4_subnet']")
     NET_CHECK_CREATED_SUBNET = (By.XPATH, "//p[normalize-space(text())='team_subnet_04']")
     NET_CHECK_CREATED_VIRTUAL_NETWORK = (By.XPATH, "//p[normalize-space(text())='team_virtual_network_04']")
+
+    NET_PUBLIC_IP_NAME = (By.XPATH, "//p[normalize-space(text())='61.107.202.236']")
+    NET_PUBLIC_IP_NAME_TD = (By.XPATH, "//td[normalize-space(text())='61.107.202.236']")
+    NET_PUBLIC_IP_INTERFACE = (By.XPATH, "//p[normalize-space(text())='team04-vm-nic']")
     
     # 방화벽 규칙 추가 모달
     NET_FIREWALL_LABEL_PROTOCOL = (By.XPATH, "//div[@role='dialog']//legend[contains(text(), '프로토콜')]")
@@ -99,6 +128,7 @@ class NetworkLocator:
     NET_FIREWALL_BTN_ADD_RULE = (By.XPATH, "//div[@role='dialog']//button[normalize-space()='규칙 추가']") # 모달 하단 버튼
     NET_FIREWALL_BTN_CANCEL = (By.XPATH, "//div[@role='dialog']//button[normalize-space()='취소']")
     NET_FIREWALL_ADD_BTN = (By.XPATH, "//button[normalize-space()='첫 번째 규칙 추가']") 
+    NET_FIREWALL_ADD_BTN_2 = (By.XPATH, "//button[normalize-space()='규칙 추가']") 
 
     NET_FIREWALL_CHANGE_ORDER = (By.XPATH, "//button[normalize-space()='순서 변경']")
     NET_FIREWALL_DOWN_ORDER = (By.XPATH, "//button[@aria-label='아래로 이동']")
