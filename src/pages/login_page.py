@@ -31,9 +31,9 @@ def do_login(driver):
         except Exception:
             raise 
 
-def fetch_access_token(driver):
+def fetch_access_token(driver): 
     wait = WebDriverWait(driver, 15)
-
+    
     wait.until(lambda d: d.execute_script(
         "return window.localStorage.getItem('accessToken') !== null;"
     ))
