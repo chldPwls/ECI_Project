@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  api-test:
+    build: .
+    volumes:
+      - .:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+
+  e2e-test:
+    build: .
+    volumes:
+      - .:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: pytest tests/e2e -s
