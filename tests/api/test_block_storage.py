@@ -20,14 +20,14 @@ def test_block_storage_post(post_block_storage):
     assert block_id and status == 200, f"블록 스토리지 생성 실패:{status}"
 
 #TC-BS-API-003
-def test_block_storage_missing_required_fields(api_base_url, api_headers):
+def test_block_storage_missing_required_fields(api_base_url, api_headers, zone_id):
     payload = {
         "dr": False,
         "name": "",
         "image_id": None,
         "size_gib": "",
         "snapshot_id": None,
-        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": zone_id,
     }
     
     response = api.api_post(
@@ -40,14 +40,14 @@ def test_block_storage_missing_required_fields(api_base_url, api_headers):
     assert response.status_code == 422, f"블록 스토리지 필수 입력 누락 유효성 검사 실패: {response.status_code}"
 
 #TC-BS-API-004
-def test_block_storage_range_value(api_base_url, api_headers):
+def test_block_storage_range_value(api_base_url, api_headers, zone_id):
     payload = {
         "dr": False,
         "name": random._random_suffix(),
         "image_id": None,
         "size_gib": 9,
         "snapshot_id": None,
-        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": zone_id,
     }
     
     response=api.api_post(
@@ -60,7 +60,7 @@ def test_block_storage_range_value(api_base_url, api_headers):
     assert response.status_code == 422, f"블록 스토리지 범위값 유효성 검사 실패: {response.status_code}"
 
 #TC-BS-API-005
-def test_block_storage_duplicate_name(post_block_storage, api_base_url, api_headers):
+def test_block_storage_duplicate_name(post_block_storage, api_base_url, api_headers, zone_id):
     status, block_id, name = post_block_storage
     assert status == 200 and block_id, f"블록 스토리지 생성 실패:{status}"
     
@@ -70,7 +70,7 @@ def test_block_storage_duplicate_name(post_block_storage, api_base_url, api_head
         "image_id": None,
         "size_gib": 10,
         "snapshot_id": None,
-        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": zone_id,
     }
     
     response = api.api_post(
@@ -138,11 +138,11 @@ def test_snapshot_post(post_snapshot):
     assert snapshot_id and status == 200, f"스냅샷 생성 실패:{status}"
 
 #TC-BS-API-011
-def test_snapshot_missing_required_fields(api_base_url, api_headers):
+def test_snapshot_missing_required_fields(api_base_url, api_headers, zone_id):
     payload = {
         "block_storage_id": "",
         "name": "",
-        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": zone_id,
     }
     
     response = api.api_post(
@@ -155,14 +155,14 @@ def test_snapshot_missing_required_fields(api_base_url, api_headers):
     assert response.status_code == 422, f"스냅샷 필수 입력 누락 유효성 검사 실패: {response.status_code}"
 
 #TC-BS-API-012
-def test_snapshot_duplicate_name(post_snapshot, api_base_url, api_headers):
+def test_snapshot_duplicate_name(post_snapshot, api_base_url, api_headers, zone_id):
     status, snapshot_id, name = post_snapshot
     assert status == 200 and snapshot_id, f"스냅샷 생성 실패:{status}"
     
     payload = {
         "block_storage_id": "4df3452d-07e8-4bfe-a874-2df672212d61",
         "name": name,
-        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": zone_id,
     }
     
     response = api.api_post(
@@ -230,9 +230,9 @@ def test_snapshot_scheduler_post(post_snapshot_scheduler):
     assert snapshot_scheduler_id and status == 200, f"스냅샷 스케줄러 생성 실패:{status}"
 
 #TC-BS-API-018
-def test_snapshot_scheduler_missing_required_fields(api_base_url, api_headers):
+def test_snapshot_scheduler_missing_required_fields(api_base_url, api_headers, zone_id):
     payload = {
-        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id":zone_id,
         "name":"",
         "block_storage_id":"",
         "cron_expression":"",
@@ -250,9 +250,9 @@ def test_snapshot_scheduler_missing_required_fields(api_base_url, api_headers):
     assert response.status_code == 422, f"스냅샷 스케줄러 필수 입력 누락 유효성 검사 실패: {response.status_code}"
 
 #TC-BS-API-019
-def test_snapshot_scheduler_cron(api_base_url, api_headers):
+def test_snapshot_scheduler_cron(api_base_url, api_headers, zone_id):
     payload = {
-        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id":zone_id,
         "name":random._random_suffix(),
         "block_storage_id":"4df3452d-07e8-4bfe-a874-2df672212d61",
         "cron_expression":"2 1000 * * * * * * *",
@@ -270,12 +270,12 @@ def test_snapshot_scheduler_cron(api_base_url, api_headers):
     assert response.status_code == 409, f"스냅샷 스케줄러 cron 표현식 유효성 검사 실패: {response.status_code}"
 
 #TC-BS-API-020
-def test_snapshot_scheduler_duplicate_name(post_snapshot_scheduler, api_base_url, api_headers):
+def test_snapshot_scheduler_duplicate_name(post_snapshot_scheduler, api_base_url, api_headers, zone_id):
     status, snapshot_scheduler_id, name = post_snapshot_scheduler
     assert status == 200 and snapshot_scheduler_id, f"스냅샷 스케줄러 생성 실패:{status}"
     
     payload = {
-        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id":zone_id,
         "name":name,
         "block_storage_id":"4df3452d-07e8-4bfe-a874-2df672212d61",
         "cron_expression":"2 4 * * *",

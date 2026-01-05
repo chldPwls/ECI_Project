@@ -29,7 +29,7 @@ def do_login(driver):
             else:
                 time.sleep(0.5)
         except Exception:
-            raise
+            raise 
 
 def fetch_access_token(driver): 
     wait = WebDriverWait(driver, 15)

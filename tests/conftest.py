@@ -1,3 +1,4 @@
+import os
 import time
 import logging
 import pytest
@@ -8,8 +9,8 @@ from src.api.api_method import api_post, api_delete
 from src.auth.get_token import get_valid_token
 from src.api.object_fixture import *
 
-BASE_URL = "https://portal.gov.elice.cloud/api"
 logger = logging.getLogger(__name__)
+load_dotenv()
 
 def _chrome_options():
     options = Options()
@@ -22,6 +23,20 @@ def _chrome_options():
     options.add_argument("--disable-gpu")
 
     return options
+
+@pytest.fixture(scope="session")
+def api_base_url():
+    base_url = os.getenv("API_BASE_URL")
+    if not base_url:
+        raise RuntimeError("API_BASE_URL이 .env에 없습니다.")
+    return base_url
+
+@pytest.fixture(scope="session")
+def zone_id():
+    zid = os.getenv("ZONE_ID")
+    if not zid:
+        raise RuntimeError("ZONE_ID가 .env에 없습니다.")
+    return zid
 
 @pytest.fixture(scope="session")
 def api_driver():
@@ -40,10 +55,6 @@ def api_headers(api_driver):
         "Content-Type": "application/json",
         "Host": "portal.gov.elice.cloud",
     }
-
-@pytest.fixture(scope="session")
-def api_base_url():
-    return BASE_URL
 
 @pytest.fixture(scope="function")
 def resource_manager(api_base_url, api_headers):
