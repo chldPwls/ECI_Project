@@ -2,12 +2,11 @@ import platform
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import StaleElementReferenceException, ElementClickInterceptedException
-import time
+from selenium.common.exceptions import StaleElementReferenceException, TimeoutException
 
 class BasePage:
 
-    def __init__(self, driver, timeout=20):
+    def __init__(self, driver, timeout=10):
         self.driver = driver
         self.wait = WebDriverWait(driver, timeout)
 
@@ -32,7 +31,10 @@ class BasePage:
 
     def wait_visibility_element(self, by_locator, timeout=None):
         wait = self._get_wait_object(timeout)
-        return wait.until(EC.visibility_of_element_located(by_locator))
+        try:
+            return wait.until(EC.visibility_of_element_located(by_locator))
+        except TimeoutException:
+            return False
 
     def wait_visibility_all_element(self, by_locator, timeout=None):
         wait = self._get_wait_object(timeout)
@@ -83,15 +85,37 @@ class BasePage:
     def find_elements(self, by_locator):
         return self.driver.find_elements(*by_locator)
     
-    def wait_script_click(self, by_locator, timeout=None, retries=3):
+    def wait_dom_stable(self, timeout=3, interval=0.1):
+        wait = WebDriverWait(self.driver, timeout, poll_frequency=interval)
+
+        wait.until(lambda d: d.execute_script(
+            "return document.readyState") == "complete")
+
         last = None
-        for _ in range(retries):
+        for _ in range(5):
+            current = self.driver.execute_script(
+                "return document.body.innerHTML.length")
+
+            if last is not None and current == last:
+                return True
+
+            last = current
+            wait.until(lambda d: True)  # interval만큼 대기
+
+        return True
+
+    def click_stale_safe(self, by_locator, attempts=3):
+        for i in range(attempts):
             try:
-                el = self.wait_clickable(by_locator, timeout)
-                self.driver.execute_script("arguments[0].scrollIntoView({block:'center'});", el)
-                el.click()
-                return el
-            except (StaleElementReferenceException, ElementClickInterceptedException) as e:
-                last = e
-                time.sleep(0.3)
-        raise last
+                self.wait_dom_stable()
+                element = self.wait_visibility_element(by_locator)
+                try:
+                    element.click()
+                except:
+                    self.driver.execute_script("arguments[0].click();", element)
+                return True 
+            except StaleElementReferenceException:
+                if i == attempts - 1:
+                    raise
+                continue
+
