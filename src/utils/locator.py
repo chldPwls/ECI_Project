@@ -26,34 +26,6 @@ class OSLocator:
     OS_DASH_BTN_BUCKET_MANAGE = (By.XPATH, "//button[normalize-space()='버킷 관리']")
     OS_DASH_BTN_USER_MANAGE = (By.XPATH, "//button[normalize-space()='사용자 관리']")
     
-class NetworkLocator:
-    NET_MENU = (By.XPATH, "//span[normalize-space()='네트워크']/ancestor::*[@role='button'][1]")
-    
-    NET_VIRTUAL_NETWORK_TAB = (By.XPATH, "//span[normalize-space(.)='가상 네트워크']")
-    NET_SUBNET_TAB = (By.XPATH, "//span[normalize-space(.)='서브넷']")
-    NET_NETWORK_INTERFACE_TAB = (By.XPATH, "//span[normalize-space(.)='네트워크 인터페이스']")
-    NET_PUBLIC_IP_TAB = (By.XPATH, "//span[normalize-space(.)='공인 IP']")
-    
-    NET_INTERFACE_NAME_TH = (By.XPATH, "//th[normalize-space(.)='이름']")
-    NET_INTERFACE_STATUS_TH = (By.XPATH, "//th[normalize-space(.)='상태']")
-    NET_INTERFACE_MAC_ADDRESS_TH = (By.XPATH, "//th[normalize-space(.)='MAC 주소']")
-    NET_INTERFACE_IP_ADDRESS_TH = (By.XPATH, "//th[normalize-space(.)='IP 주소']")
-    NET_INTERFACE_DR_TH = (By.XPATH, "//th[normalize-space(.)='재해 복구']")
-    NET_INTERFACE_CREATED_AT_TH = (By.XPATH, "//th[normalize-space(.)='생성일']")
-        
-    NET_INTERFACE_CREATE_BTN = (By.XPATH, "//*[@data-testid='plusIcon']")
-    
-    NET_INTERFACE_CREATE = (By.XPATH, "//button[normalize-space()='생성']")
-    NET_INTERFACE_CANCEL = (By.XPATH, "//button[normalize-space()='취소']")
-    
-    NET_INTERFACE_ATTACHED_SUBNET = (By.XPATH, "//div[@role='combobox' and @id='mui-component-select-attachedSubnetId']")
-    NET_INTERFACE_NAME = (By.XPATH, "//input[@name='name']")
-    
-    NET_INTERFACE_team4 = (By.XPATH, "//td[normalize-space(.)='team4_interface']")
-    
-    NET_CHECK_TEAM4_interface = (By.XPATH, "//p[normalize-space(text())='team4_interface']")
-    NET_CHECK_TEAM4_SUBNET = (By.XPATH, "//p[normalize-space(text())='team4_subnet']")
-
     # 리소스 현황
     LABEL_ACTIVE_BUCKET = (By.XPATH, "//*[normalize-space()='활성버킷']")
     LABEL_USER = (By.XPATH, "//*[normalize-space()='사용자']")
@@ -86,8 +58,37 @@ class NetworkLocator:
     OS_BUCKET_DETAIL_TITLE = (By.CSS_SELECTOR, "h5")  # 상세 상단 bucket-name
     OS_BUCKET_DETAIL_BTN_DELETE = (By.XPATH, "//button[normalize-space()='삭제']")
     OS_BUCKET_DETAIL_BTN_EDIT = (By.XPATH, "//button[normalize-space()='수정']")
+    OS_BUCKET_PERMISSION_BTN_CREATE = (By.XPATH, "//button[normalize-space()='권한 생성']")
+
+    BUCKET_EDIT_INPUT_NAME = (By.CSS_SELECTOR, "input[name='name']")
+    BUCKET_EDIT_BTN_SAVE = (By.XPATH, "//button[@type='submit' and normalize-space()='저장']")
+    BUCKET_EDIT_BTN_CANCEL = (By.XPATH, "//button[normalize-space()='취소']")
+
+    # 상세 정보 값 / 복사 버튼
+    BUCKET_EDIT_TEXT_ID = (By.XPATH, "//p[normalize-space()='ID']/following::p[1]")
+    BUCKET_EDIT_BTN_COPY_ID = (By.XPATH, "//p[normalize-space()='ID']/following::button[@aria-label='복사'][1]")
+
+    BUCKET_EDIT_TEXT_BUCKETNAME = (By.XPATH, "//p[normalize-space()='버킷 이름']/following::p[1]")
+    BUCKET_EDIT_BTN_COPY_BUCKETNAME = (By.XPATH, "//p[normalize-space()='버킷 이름']/following::button[@aria-label='복사'][1]")
+
+    # 화면 확인용
+    OS_BUCKET_EDIT_TITLE = (By.XPATH, "//nav//p[normalize-space()='수정']")
     
     DIALOG_PERMISSION_TITLE = (By.XPATH, "//div[@role='dialog' and .//h2[normalize-space()='권한 생성']]")
+    DIALOG_USER_DROPDOWN_BTN = (
+        By.XPATH,
+        "//div[@role='dialog' and .//h2[normalize-space()='권한 생성']]"
+        "//button[contains(@class,'MuiAutocomplete-popupIndicator') or @title='Open' or @aria-label='Open']"
+    )
+
+    # Autocomplete listbox (Popper는 dialog 밖에 붙는 경우가 많아서 role=listbox 기반이 안전)
+    DIALOG_USER_LISTBOX = (By.XPATH, "//ul[@role='listbox']")
+
+    # listbox 첫 번째 option
+    DIALOG_USER_FIRST_OPTION = (By.XPATH, "//ul[@role='listbox']//li[@role='option'][1]")
+
+    # (선택) 옵션이 없을 때 메시지(있으면)
+    DIALOG_USER_NO_OPTION = (By.XPATH, "//ul[@role='listbox']//li[normalize-space()='No options' or contains(., '없')]")
     DIALOG_BTN_CANCEL = (
         By.XPATH,
         "//div[@role='dialog' and .//h2[normalize-space()='권한 생성']]"
@@ -100,7 +101,7 @@ class NetworkLocator:
         "//button[normalize-space()='생성']"
     )
 
-    # 사용자 선택 Autocomplete input (placeholder 기반이 가장 깔끔)
+    # 사용자 선택 Autocomplete input
     INPUT_USER_SEARCH = (
         By.XPATH,
         "//div[@role='dialog' and .//h2[normalize-space()='권한 생성']]"
@@ -113,11 +114,6 @@ class NetworkLocator:
         "//div[@role='dialog' and .//h2[normalize-space()='권한 생성']]"
         "//label[normalize-space()='권한 선택']/following::*[@role='combobox'][1]"
     )
-
-    # 권한 옵션(리스트박스는 Portal로 body 밑에 뜰 수 있어서 dialog 스코프 X)
-    # "읽기/쓰기", "읽기 전용" 같은 옵션 텍스트로 클릭
-    def OPTION_BY_TEXT(option_text: str):
-        return (By.XPATH, f"//li[@role='option' and normalize-space()='{option_text}']")
     
     BTN_CREATE_PERMISSION = (
         By.XPATH,
@@ -148,24 +144,6 @@ class NetworkLocator:
             "//button[@aria-label='권한 삭제' or .//*[@data-testid='trashIcon']]"
         )
 
-    # --- Bucket Detail: Permissions ---
-    OS_BUCKET_DETAIL_TAB_PERMISSION = (By.XPATH, "//span[normalize-space()='권한']/ancestor::*[@role='button'][1]")
-    OS_BUCKET_PERMISSION_BTN_ADD = (By.XPATH, "//button[normalize-space()='권한 추가']")
-
-    # 모달/패널 내 입력들 (name 속성 있으면 제일 안정적)
-    OS_BUCKET_PERMISSION_MODAL = (By.XPATH, "//*[contains(@class,'MuiDialog-root') or @role='dialog']")
-    OS_BUCKET_PERMISSION_SELECT_USER = (By.CSS_SELECTOR, "select[name='userId']")  # or input[name='userId']
-    OS_BUCKET_PERMISSION_SELECT_ROLE = (By.CSS_SELECTOR, "select[name='role']")    # or input[name='role']
-    OS_BUCKET_PERMISSION_BTN_SAVE = (By.XPATH, "//button[normalize-space()='저장' or normalize-space()='추가']")
-
-    # 권한 테이블: 사용자명 포함한 row 찾기 (텍스트 기반이라 최소로만 사용)
-    OS_BUCKET_PERMISSION_ROW_BY_USER = lambda username: (
-        By.XPATH, f"//tr[.//*[normalize-space()='{username}']]"
-    )
-    OS_BUCKET_PERMISSION_DELETE_BTN_IN_ROW = lambda username: (
-        By.XPATH, f"//tr[.//*[normalize-space()='{username}']]//button[normalize-space()='삭제' or @aria-label='delete']"
-    )
-    
 ##############user#######################
     OS_USERS_TITLE = (By.XPATH, "//h5[normalize-space()='사용자']")
 
@@ -182,6 +160,34 @@ class NetworkLocator:
     TH_USER_NAME = (By.XPATH, "//table[.//thead//th[normalize-space()='사용자 이름']]//thead//th[normalize-space()='사용자 이름']")
     TH_STATUS    = (By.XPATH, "//table[.//thead//th[normalize-space()='사용자 이름']]//thead//th[normalize-space()='상태']")
     TH_CREATED_AT= (By.XPATH, "//table[.//thead//th[normalize-space()='사용자 이름']]//thead//th[normalize-space()='생성일']")
+
+class NetworkLocator:
+    NET_MENU = (By.XPATH, "//span[normalize-space()='네트워크']/ancestor::*[@role='button'][1]")
+    
+    NET_VIRTUAL_NETWORK_TAB = (By.XPATH, "//span[normalize-space(.)='가상 네트워크']")
+    NET_SUBNET_TAB = (By.XPATH, "//span[normalize-space(.)='서브넷']")
+    NET_NETWORK_INTERFACE_TAB = (By.XPATH, "//span[normalize-space(.)='네트워크 인터페이스']")
+    NET_PUBLIC_IP_TAB = (By.XPATH, "//span[normalize-space(.)='공인 IP']")
+    
+    NET_INTERFACE_NAME_TH = (By.XPATH, "//th[normalize-space(.)='이름']")
+    NET_INTERFACE_STATUS_TH = (By.XPATH, "//th[normalize-space(.)='상태']")
+    NET_INTERFACE_MAC_ADDRESS_TH = (By.XPATH, "//th[normalize-space(.)='MAC 주소']")
+    NET_INTERFACE_IP_ADDRESS_TH = (By.XPATH, "//th[normalize-space(.)='IP 주소']")
+    NET_INTERFACE_DR_TH = (By.XPATH, "//th[normalize-space(.)='재해 복구']")
+    NET_INTERFACE_CREATED_AT_TH = (By.XPATH, "//th[normalize-space(.)='생성일']")
+        
+    NET_INTERFACE_CREATE_BTN = (By.XPATH, "//*[@data-testid='plusIcon']")
+    
+    NET_INTERFACE_CREATE = (By.XPATH, "//button[normalize-space()='생성']")
+    NET_INTERFACE_CANCEL = (By.XPATH, "//button[normalize-space()='취소']")
+    
+    NET_INTERFACE_ATTACHED_SUBNET = (By.XPATH, "//div[@role='combobox' and @id='mui-component-select-attachedSubnetId']")
+    NET_INTERFACE_NAME = (By.XPATH, "//input[@name='name']")
+    
+    NET_INTERFACE_team4 = (By.XPATH, "//td[normalize-space(.)='team4_interface']")
+    
+    NET_CHECK_TEAM4_interface = (By.XPATH, "//p[normalize-space(text())='team4_interface']")
+    NET_CHECK_TEAM4_SUBNET = (By.XPATH, "//p[normalize-space(text())='team4_subnet']")
 
 class ComputeLocator:
     # sidebar

@@ -37,15 +37,42 @@ class NetworkPage(BasePage):
         self.wait_clickable(L.NET_INTERFACE_CREATE_BTN).click()
         self.wait_clickable(L.NET_INTERFACE_NAME).clear()
         self.wait_clickable(L.NET_INTERFACE_NAME).send_keys("team4_interface")
+        self.wait_clickable(L.NET_INTERFACE_ATTACHED_SUBNET).click()
+        self.wait_clickable(L.NET_ATTACHED_SUBNET).click()
+
         self.wait_clickable(L.NET_INTERFACE_CREATE).click()
         logger.info("인터페이스 생성 완료")
         
     def load_created_interface(self, timeout=20):
         self.wait_clickable(L.NET_MENU).click()
         self.wait_clickable(L.NET_NETWORK_INTERFACE_TAB).click()
-        self.wait_clickable(L.NET_INTERFACE_team4).click()
+        self.wait_clickable(L.NET_INTERFACE_TEAM4).click()
         logger.info("생성된 인터페이스 로드 완료")
+        
+    def modify_interface_name(self, timeout=20):
+        self.wait_clickable(L.NET_MENU).click()
+        self.wait_clickable(L.NET_NETWORK_INTERFACE_TAB).click()
+        self.wait_clickable(L.NET_INTERFACE_TEAM4).click()
+        self.wait_clickable(L.NET_INTERFACE_EDIT).click()
+        self.wait_clickable(L.NET_INTERFACE_NAME).clear()
+        self.wait_clickable(L.NET_INTERFACE_NAME).send_keys("team4_modify_interface")
+        self.wait_clickable(L.NET_INTERFACE_SAVE).click()
+        logger.info("인터페이스 수정 완료")
+    
+    def modify_cancel(self, timeout=20):
+        self.wait_clickable(L.NET_MENU).click()
+        self.wait_clickable(L.NET_NETWORK_INTERFACE_TAB).click()
+        self.wait_clickable(L.NET_INTERFACE_TEAM4_MODIFY).click()
+        self.wait_clickable(L.NET_INTERFACE_EDIT).click()
+        self.wait_clickable(L.NET_INTERFACE_CANCEL).click()
+        logger.info("인터페이스 수정 취소 완료")
 
+    def delete_interface(self, timeout=20):
+        self.wait_clickable(L.NET_MENU).click()
+        self.wait_clickable(L.NET_NETWORK_INTERFACE_TAB).click()
+        self.wait_clickable(L.NET_INTERFACE_TEAM4_MODIFY).click()
+        self.wait_clickable(L.NET_INTERFACE_DELETE).click()
+        logger.info("인터페이스 삭제 완료")
 
 
        
