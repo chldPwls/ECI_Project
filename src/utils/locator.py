@@ -271,8 +271,30 @@ class BlockStorageLocator:
         f"//div[contains(@class, 'MuiFormControl-root') and .//label[contains(., '{label_name}')]]//div[contains(@class, 'MuiInputBase-root')]"
     )
     
+    SIZE_INPUT = (By.NAME, "sizeGib")
+    NAME_INPUT = (By.NAME, "name")
+    CRON_INPUT = (By.NAME, "cronExpression")
+
+    CREATE_BUTTON = (By.CSS_SELECTOR, "button[type='submit']")
+    CANCEL_BUTTON = (By.CSS_SELECTOR, "button[type='button']")
+    
+    # 테이블 본문의 모든 행(tr)
+    TABLE_ROWS = (By.CSS_SELECTOR, "table.MuiTable-root tbody tr.MuiTableRow-root")
+    # 각 행의 첫 번째 셀 (이름이 들어가는 곳)
+    ROW_NAME_CELL = (By.CSS_SELECTOR, "td:first-child")
+    NEXT_PAGE_BUTTON = (By.CSS_SELECTOR, 'button[aria-label="Go to next page"]')
+    
+    DISK_TYPE_SELECT = (By.XPATH, "//div[@role='combobox' and .='빈 디스크']")
+    IMAGE_OPTION = (By.CSS_SELECTOR, "li[data-value='image']")
+    SNAPSHOT_OPTION = (By.CSS_SELECTOR, "li[data-value='snapshot']")
+    HELPER_TEXT = (By.CSS_SELECTOR, "[id$='-helper-text']")
+    
+    
     #스냅샷
     BS_SNAPSHOT_CREATE_BUTTON = (By.XPATH,"//*[(self::button or @role='button') and .//text()='스냅샷 생성']")
+    BLOCK_STORAGE_OPEN_BTN = (By.CSS_SELECTOR, "button[aria-label='Open']")
+    FIRST_OPTION = (By.XPATH, "//li[contains(@id, 'option-0')]")
+    FOCUSED_OPTION = (By.CSS_SELECTOR, "li[role='option'].Mui-focused, li[role='option'][aria-selected='true']")
     
     #스케줄러
     BS_BS_COLUMN = (By.XPATH, "//th[normalize-space(.)='대상 블록 스토리지']")
