@@ -1,12 +1,12 @@
 import time
 import logging
 import pytest
+from dotenv import load_dotenv
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from src.api.api_method import api_post, api_delete
 from src.auth.get_token import get_valid_token
 from src.api.object_fixture import *
-from src.utils.object_utils import *
 
 BASE_URL = "https://portal.gov.elice.cloud/api"
 logger = logging.getLogger(__name__)
