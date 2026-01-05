@@ -1,6 +1,5 @@
-# root/src/api/object_fixture.py
 import pytest
-from src.utils.object_utils import *
+from src.utils.object_utils import generate_bucket_name, generate_user_name, wait_for_user_activation
 
 @pytest.fixture(scope="function")
 def object_bucket(resource_manager):
@@ -23,7 +22,7 @@ def object_user(resource_manager, api_base_url, api_headers):
         path = "/user/resource/storage/object_storage/user",
         json = {
             "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "name": generate_user_name() + "user1",
+            "name": generate_user_name(),
             "tags": {"team": "user-4team4"}
         }
     )
