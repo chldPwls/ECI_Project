@@ -22,6 +22,9 @@ class BlockStoragePage(BasePage):
             f"원본 메시지: {original_msg}"
         ) from e
         
+    def current_url(self):
+        return self.driver.current_url
+        
     def click_block_storage_menu(self):
         self.wait_clickable(L.BS_MENU).click()
         logger.info("블록스토리지 메뉴 클릭 완료")
@@ -60,33 +63,32 @@ class BlockStoragePage(BasePage):
                 self.handle_exception(e, "블록스토리지 생성 폼 요소 체크")
                 return False
             
+    def check_block_storage_detail_page_element(self):
+        try:
+            self.wait_visibility_element(L.DELETE_BUTTON)
+            self.wait_visibility_element(L.EDIT_BUTTON)
+            self.wait_visibility_element(L.BS_SNAPSHOT_CREATE_BUTTON)
+            return True
+        except Exception as e:
+            self.handle_exception(e, "블록스토리지 상세페이지 화면 요소 체크")
+            return False
+            
     def click_create_button(self):
         btn = self.wait_clickable(L.CREATE_BUTTON)
         btn.click()
         logger.info("생성버튼 클릭 완료")
-            
-    # def update_size_value(self, new_size):
-    #     size_field = self.wait_visibility_element(L.SIZE_INPUT)
-    #     # 2. OS에 맞는 Modifier Key 가져오기 (Command 또는 Control)
-    #     select_key = self.select_all_key()
         
-    #     # 3. 전체 선택 후 삭제 및 새 값 입력
-    #     size_field.send_keys(select_key + "a")
-    #     size_field.send_keys(Keys.BACK_SPACE)
-    #     size_field.send_keys(str(new_size))
-        
-    #     self.driver.execute_script("arguments[0].blur();", size_field)
-        
-    #     logger.info(f"사이즈 {new_size} 입력 완료")
+    def click_cancel_button(self):
+        btn = self.wait_clickable(L.CANCEL_BUTTON)
+        btn.click()
+        logger.info("취소버튼 클릭 완료")
     
     def update_size_value(self, new_size):
         size_field = self.wait_visibility_element(L.SIZE_INPUT)
-        
-        # 1. 트리플 클릭으로 전체 선택
+        #트리플 클릭으로 전체 선택
         actions = ActionChains(self.driver)
         actions.click(size_field).click(size_field).click(size_field).perform()
         
-        # 2. 값 입력
         size_field.send_keys(Keys.BACKSPACE)
         size_field.send_keys(str(new_size))
         
@@ -95,15 +97,14 @@ class BlockStoragePage(BasePage):
     def update_name_value(self, name):
         size_field = self.wait_visibility_element(L.NAME_INPUT)
         
-        # 1. 트리플 클릭으로 전체 선택
+        #트리플 클릭으로 전체 선택
         actions = ActionChains(self.driver)
         actions.click(size_field).click(size_field).click(size_field).perform()
         
-        # 2. 값 입력
         size_field.send_keys(Keys.BACKSPACE)
         size_field.send_keys(str(name))
-        # 3. TAB 대신 다른 곳을 클릭하여 포커스 해제 (안전하게 에러 메시지 유도)
-        # 인풋의 부모 div나 화면의 빈 공간을 클릭합니다.
+        
+        logger.info(f"사이즈 {name} 입력 완료")
         
     def update_cron_value(self):
         size_field = self.wait_visibility_element(L.CRON_INPUT)
@@ -115,12 +116,9 @@ class BlockStoragePage(BasePage):
         # 2. 값 입력
         size_field.send_keys(Keys.BACKSPACE)
         size_field.send_keys("2 24 * * * * * *")
-        # 3. TAB 대신 다른 곳을 클릭하여 포커스 해제 (안전하게 에러 메시지 유도)
-        # 인풋의 부모 div나 화면의 빈 공간을 클릭합니다.
-        # self.driver.execute_script("arguments[0].blur();", size_field)
+
         
     def verify_size_error(self, expected_msg):
-        # 에러 메시지가 뜰 때까지 딱 기다리고 텍스트 확인
         el = self.wait_visibility_element(L.HELPER_TEXT)
         assert expected_msg in el.text, f"메시지 불일치! 실제: {el.text}"
         
@@ -129,8 +127,6 @@ class BlockStoragePage(BasePage):
         size_field = self.wait_visibility_element(L.SIZE_INPUT)
         # 2. OS에 맞는 Modifier Key 가져오기 (Command 또는 Control)
         select_key = self.select_all_key()
-        
-        # 3. 전체 선택 후 삭제 및 새 값 입력
         size_field.send_keys(select_key + "a")
         size_field.send_keys(Keys.BACK_SPACE)
         size_field.send_keys(str(new_size))
@@ -141,13 +137,13 @@ class BlockStoragePage(BasePage):
         return current_value
     
     def select_disk_type_image(self):
-            self.wait_script_click(L.DISK_TYPE_SELECT)
+            self.wait_clickable(L.DISK_TYPE_SELECT).click()
             self.wait_visibility_element(L.IMAGE_OPTION).click()
             
             logger.info("디스크 타입 변경 완료: data-value='image'")
             
     def select_disk_type_snapshot(self):
-            self.wait_script_click(L.DISK_TYPE_SELECT)
+            self.wait_clickable(L.DISK_TYPE_SELECT).click()
             self.wait_visibility_element(L.SNAPSHOT_OPTION).click()
             logger.info("디스크 타입 변경 완료: data-value='snapshot'")
     
@@ -170,24 +166,25 @@ class BlockStoragePage(BasePage):
             time.sleep(1)
         return False
     
+    def table_list(self, expected_name):
+        while True:
+            # 현재 페이지에 생성한 블록스토리지와 동일한 이름이 있는지 확인
+            rows = self.wait_all_presence(L.TABLE_ROWS)
+            if any(expected_name in row.text for row in rows):
+                return True
+    
     def check_create_button_disabled(self):
         btn = self.wait_presence(L.CREATE_BUTTON)
         # disabled 속성이 존재하거나 is_enabled가 False인 경우 True 반환
         return btn.get_attribute("disabled") is not None or not btn.is_enabled()
     
     def verify_size_helper_text(self, expected_text):
-        """
-        SIZE_HELPER_TEXT(<p> 태그)의 텍스트가 기대하는 값과 일치하는지 확인합니다.
-        """
         try:
-            # 1. 요소가 나타날 때까지 명시적 대기
             el = self.wait_visibility_element(L.HELPER_TEXT)
             actual_text = el.text.strip()
-            
-            # 2. 로그 기록 (디버깅 용이)
+    
             logger.info(f"유효성 메시지 확인 - 실제: '{actual_text}', 기대: '{expected_text}'")
-            
-            # 3. 일치 여부 반환 (또는 여기서 바로 assert)
+        
             return expected_text in actual_text
         except Exception as e:
             self.handle_exception(e, "유효성 메세지 확인")
@@ -196,6 +193,12 @@ class BlockStoragePage(BasePage):
     def get_cron_error_text(self):
         el = self.wait_visibility_element(L.HELPER_TEXT)
         return el.text.strip()
+        
+    def click_first_row(self):
+        td = self.wait_visibility_element(L.FIRST_ROW)
+        actions = ActionChains(self.driver)
+        actions.move_to_element(td).click().perform()
+        logger.info("좌표 계산을 통한 물리적 클릭 완료")
         
 #스냅샷    
     def click_snapshot_tab(self):
@@ -234,6 +237,54 @@ class BlockStoragePage(BasePage):
         self.wait_clickable(L.FIRST_OPTION).click()
         self.wait_invisibility_element(L.FIRST_OPTION)
         logger.info("첫 번째 블록 스토리지 선택 완료")
+        
+    def check_detail_page_element(self):
+        try:
+            self.wait_visibility_element(L.DELETE_BUTTON)
+            self.wait_visibility_element(L.EDIT_BUTTON)
+            return True
+        except Exception as e:
+            self.handle_exception(e, "블록스토리지 상세페이지 화면 요소 체크")
+            return False
+        
+    def get_first_snapshot_id(self):
+        try:
+            # 요소가 보일 때까지 대기 후 텍스트 추출
+            element = self.wait_presence(L.SNAPSHOT_ID_SPAN)
+            snapshot_id = element.text.strip()
+            logger.info(f"가져온 스냅샷 ID: {snapshot_id}")
+            return snapshot_id
+        except Exception as e:
+            self.handle_exception(e, "스냅샷 ID 텍스트 가져오기 실패")
+            return None
+        
+    def get_vm_id(self):
+        id_element = self.wait_visibility_element(L.VM_ID_TEXT)
+        target_id = id_element.text.strip()
+        logger.info(f"추출된 VM ID: {target_id}")
+        return target_id
+    
+    def click_vm_link(self):
+        self.wait_clickable(L.VM_LINK).click()
+        logger.info("VM 상세 링크 클릭 완료")
+        
+    def get_target_href(self):
+        element = self.wait_presence(L.BLOCKSTORAGE_LINK)
+        href_value = element.get_attribute("href")
+        logger.info(f"추출된 href 값: {href_value}")
+        return href_value
+
+    def click_link_element(self):
+        self.wait_clickable(L.BLOCKSTORAGE_LINK).click()
+        logger.info("링크 클릭 완료")
+        
+    def get_snapshot_name_input_value(self):
+        element = self.wait_visibility_element(L.SNAPSHOT_NAME_FIELD)
+        input_value = element.get_attribute("value")
+        
+        logger.info(f"추출된 입력값: {input_value}")
+        return input_value
+        
             
 #스케줄러
     def click_scheduler_tab(self):

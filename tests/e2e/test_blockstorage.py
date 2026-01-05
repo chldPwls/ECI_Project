@@ -1,6 +1,14 @@
 from src.pages.block_storage_page import BlockStoragePage
 from src.utils.locator import BlockStorageLocator as BSL
-import time
+import pytest
+
+@pytest.fixture
+def create_page_ready(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_block_storage_tab()
+    page.click_block_storage_create()
+    return page # 설정이 완료된 page 객체를 반환
 
 def test_block_storage_menu_click(e2e_driver):
     page = BlockStoragePage(e2e_driver)
@@ -17,44 +25,28 @@ def test_block_storage_list_check(e2e_driver):
     
     assert page.check_block_storage_list_page_element()
     
-def test_block_storage_create_check(e2e_driver):
-    page = BlockStoragePage(e2e_driver)
-    page.click_block_storage_menu()
-    page.click_block_storage_tab()
-    page.click_block_storage_create()
-    
+def test_block_storage_create_check(create_page_ready):
+    page = create_page_ready
     assert page.check_block_storage_create_element()
     
-def test_block_storage_create(e2e_driver):
-    page = BlockStoragePage(e2e_driver)
-    page.click_block_storage_menu()
-    page.click_block_storage_tab()
-    page.click_block_storage_create()
-    
+def test_block_storage_create(create_page_ready):
+    page = create_page_ready
     target_name = page.get_name_input_value()
     page.update_size_value("30")
     page.click_create_button()
     
     assert page.response_create_block_storage(target_name), f"목록에서 {target_name}을 찾을 수 없습니다."
 
-def test_block_storage_img_create(e2e_driver):
-    page = BlockStoragePage(e2e_driver)
-    page.click_block_storage_menu()
-    page.click_block_storage_tab()
-    page.click_block_storage_create()
-    
+def test_block_storage_img_create(create_page_ready):
+    page = create_page_ready
     target_name = page.get_name_input_value()
     page.select_disk_type_image()
     page.click_create_button()
     
     assert page.response_create_block_storage(target_name), f"목록에서 {target_name}을 찾을 수 없습니다."
     
-def test_block_storage_snapshot_create(e2e_driver):
-    page = BlockStoragePage(e2e_driver)
-    page.click_block_storage_menu()
-    page.click_block_storage_tab()
-    page.click_block_storage_create()
-    
+def test_block_storage_snapshot_create(create_page_ready):
+    page = create_page_ready
     target_name = page.get_name_input_value()
     page.select_disk_type_snapshot()
     page.click_create_button()
@@ -78,27 +70,71 @@ def test_block_storage_snapshot_create(e2e_driver):
 #     page.update_size_value("1")
 #     page.verify_size_error("30 이상 값을 입력해야 합니다")
 
-def test_block_storage_duplicate_name(e2e_driver):
-    page = BlockStoragePage(e2e_driver)
-    page.click_block_storage_menu()
-    page.click_block_storage_tab()
-    page.click_block_storage_create()
-
+def test_block_storage_duplicate_name(create_page_ready):
+    page = create_page_ready
     page.update_name_value("team4-blockstorage")
     page.click_create_button()
     
     assert not page.response_create_block_storage("team4-blockstorage"), "중복 이름으로 생성 되었습니다."
     
-def test_missing_block_storage_field(e2e_driver):
+def test_missing_block_storage_field(create_page_ready):
+    page = create_page_ready
+    page.update_name_value("")
+    
+    assert page.check_create_button_disabled(), "이름을 입력하지 않았는데 생성 버튼이 클릭 가능한 상태입니다."
+    
+def test_missing_block_storage_field(create_page_ready):
+    page = create_page_ready
+    page.update_name_value("")
+    
+    assert page.check_create_button_disabled(), "이름을 입력하지 않았는데 생성 버튼이 클릭 가능한 상태입니다."
+    
+def test_block_storage_create_cancel(create_page_ready):
+    page = create_page_ready
+    page.click_cancel_button()
+    
+    assert "new" not in page.current_url(), f"취소 후에도 생성페이지에 있습니다: {page.current_url}"
+    
+def test_block_storage_detail_page_check(e2e_driver):
     page = BlockStoragePage(e2e_driver)
     page.click_block_storage_menu()
     page.click_block_storage_tab()
-    page.click_block_storage_create()
+    page.click_first_row()
 
-    page.update_name_value("")
+    assert page.check_block_storage_detail_page_element(), "삭제, 수정, 스냅샷 생성버튼 노출되지 않음"
     
-    # assert page.wait_url_contains("/block-storage/new"), "생성 페이지에 머물러야 합니다."
-    assert page.check_create_button_disabled(), "이름을 입력하지 않았는데 생성 버튼이 클릭 가능한 상태입니다."
+def test_block_storage_chain_snapshot(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_block_storage_tab()
+    page.click_first_row()
+    
+    id = page.get_first_snapshot_id()
+    page.click_first_row()
+    
+    assert id in page.current_url(), f"url에 id가 포함되어있지 않습니다: {page.current_url}"
+    
+def test_block_storage_chain_vm(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_block_storage_tab()
+    page.click_first_row()
+    
+    href = page.get_vm_id()
+    page.click_vm_link()
+    
+    assert href in page.current_url(), f"url에 href 내용이 포함되어있지 않습니다: {page.current_url}"
+    
+def test_block_storage_detail_page_snapshot_create(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_block_storage_tab()
+    page.click_first_row()
+    
+    page.click_snapshot_create()
+    name = page.get_snapshot_name_input_value()
+    page.click_create_button()
+    assert page.table_list(name)
 
 #스냅샷
 def test_snapshot_list_check(e2e_driver):
@@ -149,6 +185,34 @@ def test_missing_snapshot_field(e2e_driver):
     page.update_name_value("")
     
     assert page.wait_url_contains("snapshot/new"), "생성 페이지에 머물러야 합니다."
+    
+def test_snapshot_create_cancel(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_snapshot_tab()
+    page.click_snapshot_create()
+
+    page.click_cancel_button()
+    assert "new" not in page.current_url(), f"취소 후에도 생성페이지에 있습니다: {page.current_url}"
+    
+def test_snapshot_detail_page_check(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_snapshot_tab()
+    page.click_first_row()
+
+    assert page.check_detail_page_element(), "삭제, 수정버튼 노출되지 않음"
+    
+def test_snapshot_chain_block_storage(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_snapshot_tab()
+    page.click_first_row()
+    
+    href = page.get_target_href()
+    page.click_link_element()
+    
+    assert href in page.current_url(), f"url에 href 내용이 포함되어있지 않습니다: {page.current_url}"
     
 #스케줄러
 def test_scheduler_list_check(e2e_driver):
@@ -215,3 +279,31 @@ def test_scheduler_cron(e2e_driver):
     actual_msg = page.get_cron_error_text()
     
     assert expected_msg in actual_msg, f"에러 문구가 일치하지 않습니다. 실제 문구: {actual_msg}"
+
+def test_scheduler_create_cancel(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_scheduler_tab()
+    page.click_scheduler_create()
+
+    page.click_cancel_button()
+    assert "new" not in page.current_url(), f"취소 후에도 생성페이지에 있습니다: {page.current_url}"
+    
+def test_snapshot_detail_page_check(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_scheduler_tab()
+    page.click_first_row()
+
+    assert page.check_detail_page_element(), "삭제, 수정버튼 노출되지 않음"
+    
+def test_scheduler_chain_block_storage(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_scheduler_tab()
+    page.click_first_row()
+    
+    href = page.get_target_href()
+    page.click_link_element()
+    
+    assert href in page.current_url(), f"url에 href 내용이 포함되어있지 않습니다: {page.current_url}"
