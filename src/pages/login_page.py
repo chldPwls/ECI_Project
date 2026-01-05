@@ -1,4 +1,5 @@
 import os
+import time
 from dotenv import load_dotenv
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -18,7 +19,17 @@ def do_login(driver):
 
     wait.until(EC.presence_of_element_located((By.NAME, "loginId"))).send_keys(user)
     wait.until(EC.presence_of_element_located((By.NAME, "password"))).send_keys(pwd)
-    wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, "button[type='submit']"))).click()
+    
+    # 로그인 버튼 20번 반복
+    for i in range(20):
+        try:
+            wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, "button[type='submit']"))).click()
+            if wait.until(EC.invisibility_of_element_located((By.NAME, "loginId"))):
+                break
+            else:
+                time.sleep(0.5)
+        except Exception:
+            raise 
 
 def fetch_access_token(driver):
     wait = WebDriverWait(driver, 15)

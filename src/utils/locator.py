@@ -248,3 +248,31 @@ class ComputeDashboardLocator:
 
 class BlockStorageLocator:
     BS_MENU = (By.CSS_SELECTOR, "[data-testid='databaseIcon']")
+    BS_BLOCKSTORAGE_TAB = (By.XPATH, "(//div[@tabindex='0' and .//span[text()='블록 스토리지']])[2]")
+    BS_SNAPSHOT_TAB = (By.XPATH, "//span[normalize-space()='스냅샷']/ancestor::*[@role='button'][1]")
+    BS_SCHEDULER_TAB = (By.XPATH, "//span[normalize-space()='스냅샷 스케줄러']/ancestor::*[@role='button'][1]")
+    
+    BS_NAME_COLUMN = (By.XPATH, "//th[normalize-space(.)='이름']")
+    BS_STATUS_COLUMN = (By.XPATH, "//th[normalize-space(.)='상태']")
+    BS_SIZE_COLUMN = (By.XPATH, "//th[normalize-space(.)='크기 (GiB)']")
+    BS_DR_COLUMN = (By.XPATH, "//th[normalize-space(.)='재해 복구']")
+    BS_CREATED_AT_COLUMN = (By.XPATH, "//th[normalize-space(.)='생성일']")
+    BS_CREATE_BUTTON = (By.XPATH,"//*[(self::button or @role='button') and .//text()='블록 스토리지 생성']")
+    BS_DR_SWITCH = (By.XPATH, "//label[contains(@class, 'MuiFormControlLabel-root') and .//span[text()='재해 복구']]")
+    
+    ELEMENT_BY_LABEL = lambda label_name: (
+        By.XPATH, 
+        f"//div[contains(@class, 'MuiFormControl-root') and .//label[contains(., '{label_name}')]]//div[contains(@class, 'MuiInputBase-root')]"
+    )
+    
+    #스냅샷
+    BS_SNAPSHOT_CREATE_BUTTON = (By.XPATH,"//*[(self::button or @role='button') and .//text()='스냅샷 생성']")
+    
+    #스케줄러
+    BS_BS_COLUMN = (By.XPATH, "//th[normalize-space(.)='대상 블록 스토리지']")
+    BS_SCHEDULE_COLUMN = (By.XPATH, "//th[normalize-space(.)='스케줄']")
+    BS_MAX_SNAPSHOT_COLUMN = (By.XPATH, "//th[normalize-space(.)='최대 스냅샷 수']")
+    BS_LAST_AT_COLUMN = (By.XPATH, "//th[normalize-space(.)='마지막 실행']")
+    BS_NEXT_AT_COLUMN = (By.XPATH, "//th[normalize-space(.)='다음 실행']")
+    BS_SCHEDULER_CREATE_BUTTON = (By.XPATH,"//*[(self::button or @role='button') and .//text()='스케줄러 생성']")
+    
