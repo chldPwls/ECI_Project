@@ -7,6 +7,7 @@ services:
       - .:/app
     environment:
       - PYTHONUNBUFFERED=1
+    command: pytest tests/api -s --alluredir=allure-results
 
   e2e-test:
     build: .
@@ -14,4 +15,4 @@ services:
       - .:/app
     environment:
       - PYTHONUNBUFFERED=1
-    command: pytest tests/e2e -s
+    command: pytest tests/e2e -s --alluredir=allure-results
