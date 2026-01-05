@@ -1,4 +1,3 @@
-from selenium.common.exceptions import TimeoutException
 from src.pages.base_page import BasePage
 from src.utils.locator import ComputeDashboardLocator as L
 
