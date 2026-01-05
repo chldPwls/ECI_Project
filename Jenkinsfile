@@ -26,12 +26,12 @@ pipeline {
       steps {
         catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
             sh '''
-              docker-compose down -v --remove-orphans
+              docker compose down -v --remove-orphans
               rm -rf allure-results
               mkdir -p allure-results
               
               # API Tests 시작
-              docker-compose up --build --exit-code-from api-test api-test
+              docker compose up --build --exit-code-from api-test api-test
             '''
         }
       }
@@ -41,7 +41,7 @@ pipeline {
       steps {
         sh '''
           # E2E Tests 시작
-          docker-compose up --build --exit-code-from e2e-test e2e-test
+          docker compose up --build --exit-code-from e2e-test e2e-test
         '''
       }
     }
@@ -49,7 +49,7 @@ pipeline {
 
   post {
     always {
-      sh 'docker-compose down -v --remove-orphans'
+      sh 'docker compose down -v --remove-orphans'
 
       allure([
         includeProperties: false,
