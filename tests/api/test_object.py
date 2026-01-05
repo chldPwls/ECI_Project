@@ -63,11 +63,11 @@ def test_bucket_post(object_bucket):
 
 # TC-OS-API-005
 @pytest.mark.negative
-def test_bucket_name_duplicated_error(api_base_url, api_headers, object_bucket):
+def test_bucket_name_duplicated_error(api_base_url, api_headers, object_bucket, zone_id):
     _, bucket = object_bucket
     payload = {
         "name": bucket['name'],
-        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": zone_id,
         "size_gib":10,
         "tags":{"description":"이름 중복 검사"}
     }
@@ -89,10 +89,10 @@ def test_bucket_name_duplicated_error(api_base_url, api_headers, object_bucket):
     "a"*257, 
     "" 
 ])
-def test_bucket_post_validation_name(api_base_url, api_headers, invalid_name):
+def test_bucket_post_validation_name(api_base_url, api_headers, invalid_name, zone_id):
     payload = {
         "name": invalid_name,
-        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": zone_id,
         "size_gib":10,
         "tags":{"description":"이름 유효성 검사"}
     }
@@ -108,11 +108,11 @@ def test_bucket_post_validation_name(api_base_url, api_headers, invalid_name):
 
 # TC-OS-API-007
 @pytest.mark.negative
-def test_bucket_post_validation_size_gib(api_base_url, api_headers):
+def test_bucket_post_validation_size_gib(api_base_url, api_headers, zone_id):
     size = random.randint(1, 9)
     payload = {
         "name": generate_bucket_name(),
-        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": zone_id,
         "size_gib":size,
         "tags":{"description":"사이즈 유효성 검사"}
     }
@@ -152,11 +152,11 @@ def test_bucket_detail_get(api_base_url, api_headers, object_bucket):
     "a"*257, 
     "" 
 ])
-def test_bucket_validation_patch(api_base_url, api_headers, invalid_name, object_bucket):
+def test_bucket_validation_patch(api_base_url, api_headers, invalid_name, object_bucket, zone_id):
     _, bucket = object_bucket
     payload = {
         "name": invalid_name, 
-        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": zone_id,
         "size_gib":10,
         "tags":{"description":"변경값"}
     }
@@ -170,11 +170,11 @@ def test_bucket_validation_patch(api_base_url, api_headers, invalid_name, object
     assert patch_respose.status_code == 422, f"버킷 이름 수정 유효성 검사: {patch_respose.status_code}, '{invalid_name}' did not return 422"
 
 # TC-OS-API-013
-def test_bucket_patch(api_base_url, api_headers, object_bucket):
+def test_bucket_patch(api_base_url, api_headers, object_bucket, zone_id):
     _, bucket = object_bucket
     payload = {
         "name": generate_bucket_name(),
-        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": zone_id,
         "size_gib":10,
         "tags":{"description":"버킷 수정 성공"}
     }
