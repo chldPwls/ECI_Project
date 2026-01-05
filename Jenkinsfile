@@ -12,11 +12,13 @@ pipeline {
       steps {
         withCredentials([
           string(credentialsId: 'ECI_ID', variable: 'ID'),
-          string(credentialsId: 'ECI_PASSWORD', variable: 'PW')
+          string(credentialsId: 'ECI_PASSWORD', variable: 'PW'),
+          string(credentialsId: 'ZONE_ID', variable: 'ZONE_ID'),
+          string(credentialsId: 'API_BASE_URL', variable: 'API_BASE_URL'),
         ]) {
           script {
             writeFile file: '.env',
-            text: "ECI_ID=${ID}\nECI_PASSWORD=${PW}\n"
+            text: "ECI_ID=${ID}\nECI_PASSWORD=${PW}\nZONE_ID=${ZONE_ID}\nAPI_BASE_URL=${API_BASE_URL}\n"
           }
         }
       }
