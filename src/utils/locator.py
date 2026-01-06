@@ -441,15 +441,25 @@ class BlockStorageLocator:
         f"//div[contains(@class, 'MuiFormControl-root') and .//label[contains(., '{label_name}')]]//div[contains(@class, 'MuiInputBase-root')]"
     )
     
+    VM_CONNECTION_ALERT = (By.XPATH, "//div[contains(text(), '연결된 가상머신이 있습니다')]")
+    
     SIZE_INPUT = (By.NAME, "sizeGib")
     NAME_INPUT = (By.NAME, "name")
     CRON_INPUT = (By.NAME, "cronExpression")
+    MAX_SNAPSHOT_INPUT = (By.NAME, "maxSnapshots")
 
-    CREATE_BUTTON = (By.CSS_SELECTOR, "button[type='submit']")
-    CANCEL_BUTTON = (By.CSS_SELECTOR, "button[type='button']")
+    CREATE_BUTTON = (By.XPATH, "//button[text()='생성']")
+    CANCEL_BUTTON = (By.XPATH, "//button[@type='button' and normalize-space()='취소']")
+    DELETE_BUTTON = (By.XPATH, "//button[normalize-space()='삭제']")
+    MODAL_DELETE_BUTTON = (By.XPATH, "//button[contains(@class,'MuiButton-containedError') and normalize-space()='삭제']")
+    EDIT_BUTTON = (By.XPATH, "//button[normalize-space()='수정']")
+    EDIT_BUTTON_SAVE = (By.XPATH, "//button[@type='submit' and normalize-space()='저장']")
+    EDIT_BUTTON_CANCEL = (By.XPATH, "//button[normalize-space()='취소']")
     
     # 테이블 본문의 모든 행(tr)
     TABLE_ROWS = (By.CSS_SELECTOR, "table.MuiTable-root tbody tr.MuiTableRow-root")
+    FIRST_ROW = (By.XPATH, "//tbody/tr[1]/td[1]")
+    NON_FIRST_ROW = (By.XPATH, "//tbody/tr[4]/td[1]")
     # 각 행의 첫 번째 셀 (이름이 들어가는 곳)
     ROW_NAME_CELL = (By.CSS_SELECTOR, "td:first-child")
     NEXT_PAGE_BUTTON = (By.CSS_SELECTOR, 'button[aria-label="Go to next page"]')
@@ -459,12 +469,21 @@ class BlockStorageLocator:
     SNAPSHOT_OPTION = (By.CSS_SELECTOR, "li[data-value='snapshot']")
     HELPER_TEXT = (By.CSS_SELECTOR, "[id$='-helper-text']")
     
+    DETAIL_NAME_VALUE = (By.XPATH, "//p[text()='이름']/following-sibling::div//span/p")
+    
+    VM_ID_TEXT = (By.XPATH, "//a[contains(@href, 'virtual-machine')]//p")
+    VM_LINK = (By.XPATH, "//a[contains(@href, 'virtual-machine')]")
+    
+    LINK_ELEMENT = (By.CSS_SELECTOR, "div.MuiBox-root a")
+    BLOCKSTORAGE_LINK = (By.XPATH, "//a[contains(@href, 'block-storage')]")
+    NAME_FIELD = (By.XPATH, "//label[contains(text(), '이름')]/following-sibling::div//input")
     
     #스냅샷
     BS_SNAPSHOT_CREATE_BUTTON = (By.XPATH,"//*[(self::button or @role='button') and .//text()='스냅샷 생성']")
     BLOCK_STORAGE_OPEN_BTN = (By.CSS_SELECTOR, "button[aria-label='Open']")
     FIRST_OPTION = (By.XPATH, "//li[contains(@id, 'option-0')]")
     FOCUSED_OPTION = (By.CSS_SELECTOR, "li[role='option'].Mui-focused, li[role='option'][aria-selected='true']")
+    SNAPSHOT_ID_SPAN = (By.XPATH, "//tbody/tr[1]/td[1]//span")
     
     #스케줄러
     BS_BS_COLUMN = (By.XPATH, "//th[normalize-space(.)='대상 블록 스토리지']")
