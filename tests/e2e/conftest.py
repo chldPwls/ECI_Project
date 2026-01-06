@@ -10,12 +10,12 @@ E2E_HOME_URL = "https://qatrack.elice.io/eci"
 def _chrome_options():
     options = Options()
     options.add_argument("--lang=ko-KR")
-    # options.add_argument("--headless=new")
+    options.add_argument("--headless=new")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
-    # options.add_argument("--window-size=1920,1080")
+    options.add_argument("--window-size=1920,1080")
     options.add_argument("--disable-gpu")
-    options.add_experimental_option('prefs', {'intl.accept_languages': 'ko,ko_KR'})
+    options.add_experimental_option('prefs', {"intl.accept_languages": "ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7"})
     return options
 
 @pytest.hookimpl(hookwrapper=True, tryfirst=True)
@@ -33,6 +33,8 @@ def e2e_driver():
         service = Service(executable_path=os.environ.get("CHROME_DRIVER"))
         
     drv = webdriver.Chrome(service=service, options=_chrome_options())
+    drv.execute_cdp_cmd("Emulation.setLocaleOverride", {"locale": "ko-KR"})
+    drv.execute_cdp_cmd("Emulation.setTimezoneOverride", {"timezoneId": "Asia/Seoul"})
     try:
         do_login(drv)
         yield drv
