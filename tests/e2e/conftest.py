@@ -9,10 +9,10 @@ E2E_HOME_URL = "https://qatrack.elice.io/eci"
 
 def _chrome_options():
     options = Options()
-    options.add_argument("--headless=new")
+    # options.add_argument("--headless=new")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
-    options.add_argument("--window-size=1920,1080")
+    # options.add_argument("--window-size=1920,1080")
     options.add_argument("--disable-gpu")
     return options
 
@@ -27,7 +27,6 @@ def e2e_driver():
     drv = webdriver.Chrome(options=_chrome_options())
     try:
         do_login(drv)
-        # drv.get(E2E_HOME_URL)
         yield drv
     finally:
         drv.quit()
