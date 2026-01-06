@@ -3,7 +3,6 @@ pipeline {
   options { timestamps() }
 
   stages {
-
     stage('Checkout') {
       steps { checkout scm }
     }
@@ -18,64 +17,32 @@ pipeline {
         ]) {
           script {
             writeFile file: '.env',
-            text: "ECI_ID=${ID}\nECI_PASSWORD=${PW}\nZONE_ID=${ZONE_ID}\nAPI_BASE_URL=${API_BASE_URL}\n"
+            text: """ECI_ID=${ID}
+ECI_PASSWORD=${PW}
+ZONE_ID=${ZONE_ID}
+API_BASE_URL=${API_BASE_URL}
+"""
           }
         }
       }
     }
 
-    stage('Install') {
-      steps {
-        sh '''
-          set -e
-          python3 -m venv .venv
-          . .venv/bin/activate
-          pip install --upgrade pip
-          pip install -r requirements.txt pytest-html pytest-timeout
-          mkdir -p reports screenshots logs allure-results
-        '''
-      }
-    }
-
-    stage('API Test') {
+    stage('Run API Test') {
       steps {
         catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
-          sh '''
-            set -e
-            . .venv/bin/activate
-            # Load env vars
-            export $(grep -v '^#' .env | xargs -r)
-            
-            # Run API Tests
-            pytest -vv --disable-warnings -r fE tests/api \
-              --html=reports/api-report.html \
-              --self-contained-html \
-              --durations=0 \
-              --alluredir=allure-results
-          '''
+          // docker-compose.yml에 정의된 api-test 서비스를 실행합니다.
+          // --build: 코드가 바뀌었을 수 있으니 새로 빌드
+          // --abort-on-container-exit: 테스트 끝나면 컨테이너 종료
+          sh 'docker-compose up --build --abort-on-container-exit api-test'
         }
       }
     }
     
-    stage('E2E Test') {
+    stage('Run E2E Test') {
       steps {
-        sh '''
-          set -e
-          . .venv/bin/activate
-          # Load env vars
-          export $(grep -v '^#' .env | xargs -r)
-          
-          # E2E Environment Config
-          export HEADLESS=true
-          # assume chrome/driver are in path or use default
-          
-          # Run E2E Tests
-          pytest -vv --disable-warnings -r fE tests/e2e \
-            --html=reports/e2e-report.html \
-            --self-contained-html \
-            --durations=0 \
-            --alluredir=allure-results
-        '''
+        catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+          sh 'docker-compose up --build --abort-on-container-exit e2e-test'
+        }
       }
     }
   }
@@ -97,11 +64,12 @@ pipeline {
             keepAll: true
         ])
 
-      junit testResults: 'reports/**/*.xml', allowEmptyResults: true
-
       archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**',
                        fingerprint: true,
                        allowEmptyArchive: true
+      
+      // 실행이 끝난 후 컨테이너들 정리
+      sh 'docker-compose down'
     }
   }
 }
