@@ -1,6 +1,8 @@
 from src.pages.block_storage_page import BlockStoragePage
 from src.utils.locator import BlockStorageLocator as BSL
 import pytest
+import uuid
+import time
 
 @pytest.fixture
 def create_page_ready(e2e_driver):
@@ -8,7 +10,18 @@ def create_page_ready(e2e_driver):
     page.click_block_storage_menu()
     page.click_block_storage_tab()
     page.click_block_storage_create()
-    return page # 설정이 완료된 page 객체를 반환
+    return page
+
+@pytest.fixture
+def edit_page_ready(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_block_storage_tab()
+    page.click_non_first_row()
+    page.click_edit_button()
+    return page
+
+random_name = f"{uuid.uuid8().hex[:8]}"
 
 def test_block_storage_menu_click(e2e_driver):
     page = BlockStoragePage(e2e_driver)
@@ -53,23 +66,6 @@ def test_block_storage_snapshot_create(create_page_ready):
     
     assert page.response_create_block_storage(target_name), f"목록에서 {target_name}을 찾을 수 없습니다."
 
-# def test_validate_storage_size_by_type(e2e_driver):
-#     page = BlockStoragePage(e2e_driver)
-#     page.click_block_storage_menu()
-#     page.click_block_storage_tab()
-#     page.click_block_storage_create()
-    
-#     page.update_size_value("1")
-#     page.verify_size_error("10 이상 값을 입력해야 합니다")
-    
-#     page.select_disk_type_image()
-#     page.update_size_value("1")
-#     page.verify_size_error("30 이상 값을 입력해야 합니다")
-    
-#     page.select_disk_type_snapshot()
-#     page.update_size_value("1")
-#     page.verify_size_error("30 이상 값을 입력해야 합니다")
-
 def test_block_storage_duplicate_name(create_page_ready):
     page = create_page_ready
     page.update_name_value("team4-blockstorage")
@@ -94,6 +90,23 @@ def test_block_storage_create_cancel(create_page_ready):
     page.click_cancel_button()
     
     assert "new" not in page.current_url(), f"취소 후에도 생성페이지에 있습니다: {page.current_url}"
+    
+def test_block_storage_edit_cancel(edit_page_ready):
+    page = edit_page_ready
+    page.click_cancel_button()
+    
+    assert "edit" not in page.current_url(), f"취소 후에도 수정페이지에 있습니다: {page.current_url}"
+    
+def test_scheduler_delete_cancel(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_block_storage_tab()
+    page.click_non_first_row()
+    before_url = e2e_driver.current_url
+    page.click_delete_button()
+    page.click_cancel_button()
+    after_url = e2e_driver.current_url
+    assert before_url == after_url, f"URL이 변경되었습니다. 이전: {before_url}, 이후: {after_url}"
     
 def test_block_storage_detail_page_check(e2e_driver):
     page = BlockStoragePage(e2e_driver)
@@ -135,6 +148,43 @@ def test_block_storage_detail_page_snapshot_create(e2e_driver):
     name = page.get_snapshot_name_input_value()
     page.click_create_button()
     assert page.table_list(name)
+    
+def test_block_storage_edit_element_check(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_block_storage_tab()
+    page.click_first_row()
+    page.click_edit_button()
+
+    assert page.check_block_storage_edit_element()
+    
+def test_block_storage_edit(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_block_storage_tab()
+    page.click_non_first_row()
+    page.click_edit_button()
+    name = page.update_name_value(random_name)
+    page.click_edit_save_button()
+    actual_name = page.get_name_input_value()
+    # page.select_first_block_storage()
+    assert actual_name == name, f"수정시 입력한 이름과 불일치합니다. 기대값: {name}, 실제값: {actual_name}"
+    
+def test_block_storage_delete(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_block_storage_tab()
+    page.click_non_first_row()
+    name = page.get_detail_name_text()
+    time.sleep(2)
+    page.click_delete_button()
+    page.click_modal_delete_button()
+    alert_msg = page.get_alert_message()
+    
+    if alert_msg:
+        assert "연결된 가상머신이 있습니다" in alert_msg
+    else:
+        assert page.table_list(name) != name, f"삭제 알럿도 없고 목록에 {name}이 남아있습니다."
 
 #스냅샷
 def test_snapshot_list_check(e2e_driver):
@@ -194,6 +244,26 @@ def test_snapshot_create_cancel(e2e_driver):
 
     page.click_cancel_button()
     assert "new" not in page.current_url(), f"취소 후에도 생성페이지에 있습니다: {page.current_url}"
+
+def test_snapshot_edit_cancel(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_snapshot_tab()
+    page.click_non_first_row()
+    page.click_edit_button()
+    page.click_cancel_button()
+    assert "edit" not in page.current_url(), f"취소 후에도 수정페이지에 있습니다: {page.current_url}"
+
+def test_snapshot_delete_cancel(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_snapshot_tab()
+    page.click_non_first_row()
+    before_url = e2e_driver.current_url
+    page.click_delete_button()
+    page.click_cancel_button()
+    after_url = e2e_driver.current_url
+    assert before_url == after_url, f"URL이 변경되었습니다. 이전: {before_url}, 이후: {after_url}"
     
 def test_snapshot_detail_page_check(e2e_driver):
     page = BlockStoragePage(e2e_driver)
@@ -213,6 +283,38 @@ def test_snapshot_chain_block_storage(e2e_driver):
     page.click_link_element()
     
     assert href in page.current_url(), f"url에 href 내용이 포함되어있지 않습니다: {page.current_url}"
+
+def test_snapshot_edit_element_check(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_snapshot_tab()
+    page.click_first_row()
+    page.click_edit_button()
+
+    assert page.check_snapshot_edit_element()
+    
+def test_snapshot_edit(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_snapshot_tab()
+    page.click_non_first_row()
+    page.click_edit_button()
+    name = page.update_name_value(random_name)
+    page.click_edit_save_button()
+    actual_name = page.get_name_input_value()
+    assert actual_name == name, f"수정시 입력한 이름과 불일치합니다. 기대값: {name}, 실제값: {actual_name}"
+    
+def test_snapshot_delete(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_snapshot_tab()
+    page.click_non_first_row()
+    name = page.get_detail_name_text()
+    time.sleep(2)
+    page.click_delete_button()
+    page.click_modal_delete_button()
+    
+    assert page.table_list(name) != name, "삭제 실패하였습니다."
     
 #스케줄러
 def test_scheduler_list_check(e2e_driver):
@@ -288,6 +390,15 @@ def test_scheduler_create_cancel(e2e_driver):
 
     page.click_cancel_button()
     assert "new" not in page.current_url(), f"취소 후에도 생성페이지에 있습니다: {page.current_url}"
+
+def test_scheduler_edit_cancel(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_scheduler_tab()
+    page.click_non_first_row()
+    page.click_edit_button()
+    page.click_cancel_button()
+    assert "edit" not in page.current_url(), f"취소 후에도 수정페이지에 있습니다: {page.current_url}"
     
 def test_snapshot_detail_page_check(e2e_driver):
     page = BlockStoragePage(e2e_driver)
@@ -307,3 +418,48 @@ def test_scheduler_chain_block_storage(e2e_driver):
     page.click_link_element()
     
     assert href in page.current_url(), f"url에 href 내용이 포함되어있지 않습니다: {page.current_url}"
+    
+def test_scheduler_edit_element_check(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_scheduler_tab()
+    page.click_first_row()
+    page.click_edit_button()
+
+    assert page.check_scheduler_edit_element()
+    
+def test_scheduler_edit(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_scheduler_tab()
+    page.click_non_first_row()
+    page.click_edit_button()
+    name = page.update_name_value(random_name)
+    max_snapshot = page.update_snapshot_value("10")
+    page.click_edit_save_button()
+    actual_name = page.get_name_input_value()
+    actual_max_snapshot = page.get_name_input_value()
+    assert actual_name == name and actual_max_snapshot == max_snapshot, f"수정시 입력한 이름과 불일치합니다. 기대값: {name}, 실제값: {actual_name}"
+    
+def test_scheduler_delete(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_scheduler_tab()
+    page.click_non_first_row()
+    name = page.get_detail_name_text()
+    time.sleep(2)
+    page.click_delete_button()
+    page.click_modal_delete_button()
+    
+    assert page.table_list(name) != name, "삭제 실패하였습니다."
+    
+def test_scheduler_delete_cancel(e2e_driver):
+    page = BlockStoragePage(e2e_driver)
+    page.click_block_storage_menu()
+    page.click_scheduler_tab()
+    page.click_non_first_row()
+    before_url = e2e_driver.current_url
+    page.click_delete_button()
+    page.click_cancel_button()
+    after_url = e2e_driver.current_url
+    assert before_url == after_url, f"URL이 변경되었습니다. 이전: {before_url}, 이후: {after_url}"

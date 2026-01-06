@@ -50,6 +50,22 @@ class BlockStoragePage(BasePage):
         self.wait_clickable(L.BS_CREATE_BUTTON).click()
         logger.info("블록스토리지 생성 클릭 완료")
         
+    def click_edit_button(self):
+        self.wait_clickable(L.EDIT_BUTTON).click()
+        logger.info("블록스토리지 수정 클릭 완료")
+        
+    def click_edit_save_button(self):
+        self.wait_clickable(L.EDIT_BUTTON_SAVE).click()
+        logger.info("수정 저장 클릭 완료")
+        
+    def click_delete_button(self):
+        self.wait_clickable(L.DELETE_BUTTON).click()
+        logger.info("삭제 클릭 완료")
+        
+    def click_modal_delete_button(self):
+        self.wait_clickable(L.MODAL_DELETE_BUTTON).click()
+        logger.info("삭제 클릭 완료")
+        
     def check_block_storage_create_element(self):
         try:
             self.wait_visibility_element(L.ELEMENT_BY_LABEL("이름"))
@@ -61,6 +77,15 @@ class BlockStoragePage(BasePage):
             return True
         except Exception as e:
                 self.handle_exception(e, "블록스토리지 생성 폼 요소 체크")
+                return False
+            
+    def check_block_storage_edit_element(self):
+        try:
+            self.wait_visibility_element(L.ELEMENT_BY_LABEL("이름"))
+            self.wait_visibility_element(L.ELEMENT_BY_LABEL("연결된 머신 ID"))
+            return True
+        except Exception as e:
+                self.handle_exception(e, "블록스토리지 수정 폼 요소 체크")
                 return False
             
     def check_block_storage_detail_page_element(self):
@@ -104,24 +129,34 @@ class BlockStoragePage(BasePage):
         size_field.send_keys(Keys.BACKSPACE)
         size_field.send_keys(str(name))
         
-        logger.info(f"사이즈 {name} 입력 완료")
+        logger.info(f"이름 {name} 입력 완료")
         
-    def update_cron_value(self):
-        size_field = self.wait_visibility_element(L.CRON_INPUT)
+        return name
+    
+    def update_snapshot_value(self, max):
+        size_field = self.wait_visibility_element(L.MAX_SNAPSHOT_INPUT)
         
-        # 1. 트리플 클릭으로 전체 선택
+        #트리플 클릭으로 전체 선택
         actions = ActionChains(self.driver)
         actions.click(size_field).click(size_field).click(size_field).perform()
         
-        # 2. 값 입력
+        size_field.send_keys(Keys.BACKSPACE)
+        size_field.send_keys(str(max))
+        
+        logger.info(f"최대 스냅샷 수 {max} 입력 완료")
+        
+        return max
+        
+    def update_cron_value(self):
+        size_field = self.wait_visibility_element(L.CRON_INPUT)
+        actions = ActionChains(self.driver)
+        actions.click(size_field).click(size_field).click(size_field).perform()
         size_field.send_keys(Keys.BACKSPACE)
         size_field.send_keys("2 24 * * * * * *")
-
         
     def verify_size_error(self, expected_msg):
         el = self.wait_visibility_element(L.HELPER_TEXT)
         assert expected_msg in el.text, f"메시지 불일치! 실제: {el.text}"
-        
         
     def update_disk_type_value(self, new_size):
         size_field = self.wait_visibility_element(L.SIZE_INPUT)
@@ -135,6 +170,16 @@ class BlockStoragePage(BasePage):
         element = self.wait_presence(L.NAME_INPUT)
         current_value = element.get_attribute("value")
         return current_value
+    
+    def get_max_snapshot_input_value(self):
+        element = self.wait_presence(L.MAX_SNAPSHOT_INPUT)
+        current_value = element.get_attribute("value")
+        return current_value
+    
+    def get_detail_name_text(self):
+        #상세 페이지의 이름 텍스트
+        element = self.wait_visibility_element(L.DETAIL_NAME_VALUE)
+        return element.text.strip()
     
     def select_disk_type_image(self):
             self.wait_clickable(L.DISK_TYPE_SELECT).click()
@@ -168,7 +213,6 @@ class BlockStoragePage(BasePage):
     
     def table_list(self, expected_name):
         while True:
-            # 현재 페이지에 생성한 블록스토리지와 동일한 이름이 있는지 확인
             rows = self.wait_all_presence(L.TABLE_ROWS)
             if any(expected_name in row.text for row in rows):
                 return True
@@ -200,6 +244,28 @@ class BlockStoragePage(BasePage):
         actions.move_to_element(td).click().perform()
         logger.info("좌표 계산을 통한 물리적 클릭 완료")
         
+    def click_non_first_row(self):
+        td = self.wait_visibility_element(L.NON_FIRST_ROW)
+        actions = ActionChains(self.driver)
+        actions.move_to_element(td).click().perform()
+        logger.info("좌표 계산을 통한 물리적 클릭 완료")
+        
+    def get_alert_message(self):
+        # 에러 알럿 메시지가 나타나면 그 텍스트를 가져옵기
+        # 알럿이 나타나지 않으면(정상 삭제 시) None을 반환
+        try:
+            element = self.wait_visibility_element(L.VM_CONNECTION_ALERT)
+            
+            if element:
+                alert_text = element.text.strip()
+                logger.info(f"에러 알럿 감지: {alert_text}")
+                return alert_text
+        except Exception:
+            # 타임아웃 발생 시 알럿이 없는 것으로 간주
+            pass
+        
+        return None
+        
 #스냅샷    
     def click_snapshot_tab(self):
         self.wait_clickable(L.BS_SNAPSHOT_TAB).click()
@@ -221,6 +287,7 @@ class BlockStoragePage(BasePage):
     def click_snapshot_create(self):
         self.wait_clickable(L.BS_SNAPSHOT_CREATE_BUTTON).click()
         logger.info("스냅샷 생성 클릭 완료")
+        
         
     def check_snapshot_create_element(self):
         try:
@@ -279,11 +346,15 @@ class BlockStoragePage(BasePage):
         logger.info("링크 클릭 완료")
         
     def get_snapshot_name_input_value(self):
-        element = self.wait_visibility_element(L.SNAPSHOT_NAME_FIELD)
+        element = self.wait_visibility_element(L.NAME_FIELD)
         input_value = element.get_attribute("value")
         
         logger.info(f"추출된 입력값: {input_value}")
         return input_value
+    
+    def check_snapshot_edit_element(self):
+        self.wait_visibility_element(L.ELEMENT_BY_LABEL("이름"))
+        return True
         
             
 #스케줄러
@@ -321,4 +392,15 @@ class BlockStoragePage(BasePage):
             return True
         except Exception as e:
             self.handle_exception(e, "스케줄러 생성 폼 요소 체크")
+            return False
+        
+    def check_scheduler_edit_element(self):
+        try:
+            self.wait_visibility_element(L.ELEMENT_BY_LABEL("이름"))
+            self.wait_visibility_element(L.ELEMENT_BY_LABEL("Cron 표현식"))
+            self.wait_visibility_element(L.ELEMENT_BY_LABEL("대상 블록 스토리지"))
+            self.wait_visibility_element(L.ELEMENT_BY_LABEL("최대 스냅샷 수"))
+            return True
+        except Exception as e:
+            self.handle_exception(e, "스케줄러 수정 폼 요소 체크")
             return False
