@@ -7,7 +7,7 @@ from src.utils.locator import OSLocator as OSL
 # TC-OS-E2E-001
 def test_object_storage_menu_click(e2e_driver):
     page = BasePage(e2e_driver)
-    page.wait_clickable(OSL.OS_MENU).click()
+    page.click_stale_safe(OSL.OS_MENU)
     assert page.wait_visibility_element(OSL.OS_DASHBOARD_TAB), "오브젝트 스토리지 메뉴 클릭 실패"
 
 # TC-OS-E2E-002
@@ -53,8 +53,8 @@ def test_dashboard_resource(e2e_driver):
 def test_bucket_menu_click(e2e_driver):
     page = BasePage(e2e_driver)
 
-    page.wait_clickable(OSL.OS_MENU).click()
-    page.wait_clickable(OSL.OS_BUCKET_TAB).click()
+    page.click_stale_safe(OSL.OS_MENU)
+    page.click_stale_safe(OSL.OS_BUCKET_TAB)
 
     assert page.wait_visibility_element(OSL.OS_BUCKET_TITLE), "버킷 메뉴 클릭 실패"
 
