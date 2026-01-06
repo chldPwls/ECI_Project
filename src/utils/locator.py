@@ -2,13 +2,12 @@ from selenium.webdriver.common.by import By
 
 class InfraLocator:
     INF_MENU = (By.CSS_SELECTOR, "[data-testid='serverIcon']")
-    INF_MENU_TAB = (By.XPATH, "//span[normalize-space()='인프라']/ancestor::*[@role='button'][1]")
-    INF_REGION_TAB = (By.XPATH, "//span[normalize-space()='리전']/ancestor::*[@role='button'][1]")
-    INF_ZONE_TAB = (By.XPATH, "//span[normalize-space()='영역']/ancestor::*[@role='button'][1]")
-    INF_INSTANCE_TYPE_TAB = (By.XPATH, "//span[normalize-space()='인스턴스 유형']/ancestor::*[@role='button'][1]")
-    INF_BLOCK_STORAGE_IMAGE_TAB = (By.XPATH, "//span[normalize-space()='블록 스토리지 이미지']/ancestor::*[@role='button'][1]")
-    INF_NOTICE_TAB = (By.XPATH, "//span[normalize-space()='공지']/ancestor::*[@role='button'][1]")
-    INF_RESOURCE_STATUS_TAB = (By.XPATH, "//span[normalize-space()='리소스 현황']/ancestor::*[@role='button'][1]")
+    INF_REGION_TAB = (By.XPATH, "//span[text()='리전']/ancestor::*[@role='tab' or @role='button'][1]")
+    INF_ZONE_TAB = (By.XPATH, "//span[text()='영역']/ancestor::*[@role='tab' or @role='button'][1]")
+    INF_INSTANCE_TYPE_TAB = (By.XPATH, "//span[text()='인스턴스 유형']/ancestor::*[@role='tab' or @role='button'][1]")
+    INF_BLOCK_STORAGE_IMAGE_TAB = (By.XPATH, "//span[text()='블록 스토리지 이미지']/ancestor::*[@role='tab' or @role='button'][1]")
+    INF_NOTICE_TAB = (By.XPATH, "//span[text()='공지']/ancestor::*[@role='tab' or @role='button'][1]")
+    INF_RESOURCE_STATUS_TAB = (By.XPATH, "//span[text()='리소스 현황']/ancestor::*[@role='tab' or @role='button'][1]")
     
     # 인프라 검증 요소
     INF_NAME_TH = (By.XPATH, "//th[normalize-space(.)='이름']")

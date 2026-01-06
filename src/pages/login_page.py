@@ -16,7 +16,7 @@ def do_login(driver):
     pwd = os.getenv("ECI_PASSWORD")
     if not user or not pwd:
         raise RuntimeError("ECI_ID / ECI_PASSWORD 없음")
-
+    
     wait.until(EC.presence_of_element_located((By.NAME, "loginId"))).send_keys(user)
     wait.until(EC.presence_of_element_located((By.NAME, "password"))).send_keys(pwd)
     
@@ -30,6 +30,10 @@ def do_login(driver):
                 time.sleep(0.5)
         except Exception:
             raise 
+
+def change_language(driver):
+    driver.execute_script("window.localStorage.setItem('locale', 'ko-KR');")
+    driver.refresh()
 
 def fetch_access_token(driver): 
     wait = WebDriverWait(driver, 15)
