@@ -258,15 +258,14 @@ class NetworkLocator:
     NET_INTERFACE_MODIFY_NAME = (By.XPATH, "//td[normalize-space(.)='team4_modify_interface']")
     NET_INTERFACE_TEAM4_MODIFY = (By.XPATH, "//p[normalize-space(text())='team4_modify_interface']")
     
-    NET_INTERFACE_team4 = (By.XPATH, "//td[normalize-space(.)='team4_interface']")
+    NET_INTERFACE_TEAM4 = (By.XPATH, "//td[normalize-space(.)='team4_interface']")
     
-    NET_CHECK_TEAM4_interface = (By.XPATH, "//p[normalize-space(text())='team4_interface']")
+    NET_CHECK_TEAM4_INTERFACE = (By.XPATH, "//p[normalize-space(text())='team4_interface']")
     NET_CHECK_TEAM4_SUBNET = (By.XPATH, "//p[normalize-space(text())='team4_subnet']")
     NET_CHECK_CREATED_SUBNET = (By.XPATH, "//p[normalize-space(text())='team_subnet_04']")
     NET_CHECK_CREATED_VIRTUAL_NETWORK = (By.XPATH, "//p[normalize-space(text())='team_virtual_network_04']")
 
-    NET_PUBLIC_IP_NAME = (By.XPATH, "//p[normalize-space(text())='61.107.202.236']")
-    NET_PUBLIC_IP_NAME_TD = (By.XPATH, "//td[normalize-space(text())='61.107.202.236']")
+    NET_PUBLIC_IP_LAST_ITEM = (By.XPATH, "//tbody/tr[last()]/td[1]")
     NET_PUBLIC_IP_INTERFACE = (By.XPATH, "//p[normalize-space(text())='team04-vm-nic']")
     
     # 방화벽 규칙 추가 모달
