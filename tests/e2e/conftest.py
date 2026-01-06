@@ -1,19 +1,21 @@
-from pathlib import Path
-from datetime import datetime
+import os
 import pytest
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
 from src.pages.login_page import do_login
 
 E2E_HOME_URL = "https://qatrack.elice.io/eci"
 
 def _chrome_options():
     options = Options()
+    options.add_argument("--lang=ko-KR")
     options.add_argument("--headless=new")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--window-size=1920,1080")
     options.add_argument("--disable-gpu")
+    options.add_experimental_option('prefs', {'intl.accept_languages': 'ko,ko_KR'})
     return options
 
 @pytest.hookimpl(hookwrapper=True, tryfirst=True)
@@ -24,10 +26,15 @@ def pytest_runtest_makereport(item, call):
 
 @pytest.fixture(scope="module")
 def e2e_driver():
-    drv = webdriver.Chrome(options=_chrome_options())
+    service = None
+    
+    # 3. Chromedriver 경로 설정 (Docker 환경변수)
+    if os.environ.get("CHROME_DRIVER"):
+        service = Service(executable_path=os.environ.get("CHROME_DRIVER"))
+        
+    drv = webdriver.Chrome(service=service, options=_chrome_options())
     try:
         do_login(drv)
-        # drv.get(E2E_HOME_URL)
         yield drv
     finally:
         drv.quit()
@@ -36,7 +43,7 @@ def e2e_driver():
 # def fail_screenshot(request, e2e_driver):
 #     yield
 #     if hasattr(request.node, "rep_call") and request.node.rep_call.failed:
-#         out_dir = Path("reports") / "screenshots"
+#         out_dir = Path("/app/reports/screenshots")
 #         out_dir.mkdir(parents=True, exist_ok=True)
 #         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
 #         safe_name = "".join(c if c.isalnum() or c in "._-" else "_" for c in request.node.name)
