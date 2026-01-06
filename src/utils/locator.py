@@ -2,6 +2,7 @@ from selenium.webdriver.common.by import By
 
 class InfraLocator:
     INF_MENU = (By.CSS_SELECTOR, "[data-testid='serverIcon']")
+    INF_MENU_TAB = (By.XPATH, "//span[normalize-space()='인프라']/ancestor::*[@role='button'][1]")
     INF_REGION_TAB = (By.XPATH, "//span[normalize-space()='리전']/ancestor::*[@role='button'][1]")
     INF_ZONE_TAB = (By.XPATH, "//span[normalize-space()='영역']/ancestor::*[@role='button'][1]")
     INF_INSTANCE_TYPE_TAB = (By.XPATH, "//span[normalize-space()='인스턴스 유형']/ancestor::*[@role='button'][1]")
@@ -28,7 +29,7 @@ class InfraLocator:
     INF_REFRESH_BTN = (By.XPATH, "//button[normalize-space(.)='새로고침']")
     INF_LAST_UPDATED_TEXT = (By.XPATH, "//p[contains(., '마지막 업데이트')]") 
     INF_NOTICE_SPECIFIC_PAGE = (By.XPATH, "//tbody/tr[1]/td[1]")
-# Object Storage Locator
+
 class OSLocator:
     # 사이드 바
     OS_MENU = (By.CSS_SELECTOR, "[data-testid='box-archiveIcon']")

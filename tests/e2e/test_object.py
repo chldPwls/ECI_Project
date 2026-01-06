@@ -53,8 +53,8 @@ def test_dashboard_resource(e2e_driver):
 def test_bucket_menu_click(e2e_driver):
     page = BasePage(e2e_driver)
 
-#     page.wait_clickable(OSL.OS_MENU).click()
-#     page.wait_clickable(OSL.OS_BUCKET_TAB).click()
+    page.wait_clickable(OSL.OS_MENU).click()
+    page.wait_clickable(OSL.OS_BUCKET_TAB).click()
 
     assert page.wait_visibility_element(OSL.OS_BUCKET_TITLE), "버킷 메뉴 클릭 실패"
 
@@ -103,8 +103,8 @@ def test_bucket_create(e2e_driver):
     )
     page.click_submit()
 
-#     detail = BucketPage(e2e_driver).detail_wait_loaded()
-#     assert detail.get_title_bucket_name() == bucket_name, "생성한 버킷과 동일한 이름이 아님"
+    detail = BucketPage(e2e_driver).detail_wait_loaded()
+    assert detail.get_title_bucket_name() == bucket_name, "생성한 버킷과 동일한 이름이 아님"
 
 # TC-OS-E2E-011
 def test_bucket_id_name_copy(e2e_driver):
