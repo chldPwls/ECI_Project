@@ -3,6 +3,8 @@ import time
 from src.utils.locator import BlockStorageLocator as L
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver import ActionChains
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.common.exceptions import StaleElementReferenceException
 import logging
 logger = logging.getLogger(__name__)
 
@@ -216,6 +218,20 @@ class BlockStoragePage(BasePage):
             rows = self.wait_all_presence(L.TABLE_ROWS)
             if any(expected_name in row.text for row in rows):
                 return True
+            
+    def wait_table_not_contains(self, expected_name: str, timeout: int = 20) -> bool:
+        def _cond(d):
+            try:
+                rows = d.find_elements(*L.TABLE_ROWS)
+                # 테이블이 아직 안그려졌을 수도 있으니 rows가 0이면 계속 기다림
+                if not rows:
+                    return False
+                return all(expected_name not in r.text for r in rows)
+            except StaleElementReferenceException:
+                return False  # 리렌더 중이니 계속 대기
+
+        WebDriverWait(self.driver, timeout).until(_cond)
+        return True
     
     def check_create_button_disabled(self):
         btn = self.wait_presence(L.CREATE_BUTTON)

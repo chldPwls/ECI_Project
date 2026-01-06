@@ -447,9 +447,8 @@ def test_scheduler_delete(e2e_driver):
     name = page.get_detail_name_text()
     page.click_delete_button()
     page.click_modal_delete_button()
-    time.sleep(2)
-    is_present = page.table_list(name)
-    assert is_present is False, f"삭제 실패: 목록에 {name}이 여전히 존재합니다."
+    
+    assert page.wait_table_not_contains(name, timeout=30), f"삭제 실패: 목록에 {name}이 여전히 존재합니다."
 
 def test_scheduler_delete_cancel(e2e_driver):
     page = BlockStoragePage(e2e_driver)
