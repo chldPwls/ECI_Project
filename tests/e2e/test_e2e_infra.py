@@ -1,6 +1,7 @@
 from src.pages.infra_page import InfraPage
 from src.utils.locator import InfraLocator as L
 
+
 def test_infra_menu_loaded(e2e_driver):
     infra = InfraPage(e2e_driver)
     infra.click_infra_menu()
@@ -10,6 +11,7 @@ def test_infra_menu_loaded(e2e_driver):
     assert infra.wait_presence(L.INF_BLOCK_STORAGE_IMAGE_TAB), "인프라 블록 스토리지 이미지 탭이 로드되지 않았습니다."
     assert infra.wait_presence(L.INF_NOTICE_TAB), "인프라 공지 탭이 로드되지 않았습니다."
     assert infra.wait_presence(L.INF_RESOURCE_STATUS_TAB), "인프라 리소스 현황 탭이 로드되지 않았습니다."
+      
     
 def test_infra_region_page_loaded(e2e_driver):
     infra = InfraPage(e2e_driver)
