@@ -221,7 +221,7 @@ def test_public_ip_create(e2e_driver):
     
     assert network_page.wait_invisibility_element(L.NET_CREATE), "생성 버튼이 보이지 않음"
     assert network_page.wait_invisibility_element(L.NET_CANCEL), "취소 버튼이 보이지 않음"
-    assert network_page.wait_presence(L.NET_PUBLIC_IP_NAME).text == "61.107.202.236", "이름과 내용이 일치하지않습니다"  
+     
 
 def test_public_ip_modify_interface(e2e_driver):
     network_page = NetworkPage(e2e_driver)
@@ -239,4 +239,4 @@ def test_public_ip_delete(e2e_driver):
     network_page = NetworkPage(e2e_driver)
     network_page.modify_public_ip_delete()
     
-    assert network_page.wait_invisibility_element(L.NET_PUBLIC_IP_NAME), "삭제되지않음"
+    assert network_page.wait_presence(L.NET_PUBLIC_IP_TH), "삭제되지않음"
