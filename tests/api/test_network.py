@@ -6,14 +6,14 @@ def test_networkinterface_get(api_base_url, api_headers):
     response = api_get(api_base_url, "/user/resource/network/network_interface", headers=api_headers, raise_on_error=False)
     assert response.status_code == 200, f"네트워크 인터페이스 불러오기 실패, 상태코드: {response.status_code}"
 
-def test_networkinterface_post(resource_manager, network_with_subnet):
+def test_networkinterface_post(resource_manager, network_with_subnet, zone_id):
     network_body, subnet_body = network_with_subnet
     
     interface_code, interface_body = resource_manager(
         path="/user/resource/network/network_interface",
         json={
             "name":"test_interface_04",
-            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "zone_id":zone_id,
             "attached_subnet_id":subnet_body["id"],
             "dr":False}
     )
@@ -58,14 +58,14 @@ def test_networksubnet_get(api_base_url, api_headers):
     )
     assert response.status_code == 200, f"네트워크 서브넷 불러오기 실패, 상태코드: {response.status_code}"
 
-def test_networksubnet_post(network_with_virtual_network, resource_manager):
+def test_networksubnet_post(network_with_virtual_network, resource_manager, zone_id):
     network_body = network_with_virtual_network
     
     subnet_code, subnet_body = resource_manager(
         path="/user/resource/network/subnet",
         json={
             "name": "test_subnet_04",
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "zone_id": zone_id,
             "purpose": "virtual_machine",
             "network_gw": "192.168.0.1/24",
             "attached_network_id": network_body["id"],
@@ -111,12 +111,12 @@ def test_virtualnetwork_get(api_base_url, api_headers):
     )
     assert get.status_code == 200, f"네트워크 가상 네트워크 불러오기 실패, 상태코드: {get.status_code}"
     
-def test_virtualnetwork_post(resource_manager):
+def test_virtualnetwork_post(resource_manager, zone_id):
     virtual_code, virtual_body = resource_manager(
         path="/user/resource/network/virtual_network",
         json={
             "name":"virtual_network_test_04",
-            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "zone_id":zone_id,
             "network_cidr":"192.168.0.0/16"}
     )
     assert virtual_code == 200, f"네트워크 가상 네트워크 생성 실패, 상태코드: {virtual_code}"
@@ -160,11 +160,11 @@ def test_ip_get(api_base_url, api_headers):
     )
     assert response.status_code == 200, f"네트워크 IP 불러오기 실패, 상태코드: {response.status_code}"
 
-def test_ip_post(resource_manager):
+def test_ip_post(resource_manager, zone_id):
     ip_code, ip_body = resource_manager(
         path="/user/resource/network/public_ip",
         json={
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "zone_id": zone_id,
             "dr": False
         }
     )
@@ -217,14 +217,14 @@ def test_no_header(api_base_url):
     )
     assert response.status_code == 401, f"헤더 없이 성공 치명적 문제 발생, 상태코드: {response.status_code}"
 
-def test_wrong_jsonformat(resource_manager, network_with_subnet):
+def test_wrong_jsonformat(resource_manager, network_with_subnet, zone_id):
     network_body, subnet_body = network_with_subnet
     
     interface_code, interface_body = resource_manager(
         path="/user/resource/network/network_interface",
         json={
             "name":"test_interface_04",
-            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0}", #json포맷에 특수문자 "}" 추가
+            "zone_id": f"{zone_id}.",
             "attached_subnet_id":subnet_body["id"],
             "dr":False},
         raise_on_error=False
@@ -232,20 +232,20 @@ def test_wrong_jsonformat(resource_manager, network_with_subnet):
     
     assert interface_code == 422, f"잘못된 JSON 형식 실패, 상태코드: {interface_code}"
     
-def test_missing_required_field(resource_manager):
+def test_missing_required_field(resource_manager, zone_id):
     
     interface_code, interface_body = resource_manager(
         path="/user/resource/network/network_interface",    
         json={
             "name":"test_interface_04",
-            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "zone_id": zone_id,
             "attached_subnet_id":"", # 필수 요소 누락
             "dr":False},
         raise_on_error=False
     )
     assert interface_code == 422, f"필수 필드 누락 확인 필요, 상태코드: {interface_code}"
     
-def test_duplicate_name(resource_manager, network_with_subnet):
+def test_duplicate_name(resource_manager, network_with_subnet, zone_id):
     
     network_body, subnet_body = network_with_subnet
     
@@ -253,7 +253,7 @@ def test_duplicate_name(resource_manager, network_with_subnet):
         path="/user/resource/network/network_interface",
         json={
             "name":"test_04_duplicate", #이름 중복
-            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "zone_id": zone_id,
             "attached_subnet_id": subnet_body["id"],
             "dr":False}
     ) 
@@ -263,21 +263,21 @@ def test_duplicate_name(resource_manager, network_with_subnet):
         path="/user/resource/network/network_interface",    
         json={
             "name":"test_04_duplicate", #이름 중복
-            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "zone_id": zone_id,
             "attached_subnet_id": subnet_body["id"],
             "dr":False},
         raise_on_error=False
     )
     assert response2_code == 409, f"네트워크 인터페이스 중복 생성 확인 필요, 상태코드: {response2_code}"
 
-def test_ip_format(resource_manager, network_with_subnet):
+def test_ip_format(resource_manager, network_with_subnet, zone_id):
     network_body, subnet_body = network_with_subnet
     
     ip_code, ip_body = resource_manager(
         path="/user/resource/network/network_interface",
         json={
             "name":"test_ip_format_04",
-            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "zone_id": zone_id,
             "attached_subnet_id": subnet_body["id"],
             "ip":"999.999.999.999", # ip format 이상한 거 기입
             "dr": False
@@ -286,14 +286,14 @@ def test_ip_format(resource_manager, network_with_subnet):
     )
     assert ip_code == 422, f"IP 형식 오류 확인 필요, 상태코드: {ip_code}"
     
-def test_unnecessary_field(resource_manager, network_with_subnet):
+def test_unnecessary_field(resource_manager, network_with_subnet, zone_id):
     network_body, subnet_body = network_with_subnet
     
     interface_code, interface_body = resource_manager(
         path="/user/resource/network/network_interface",
         json={
             "name":"test_interface_04",
-            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "zone_id": zone_id,
             "attached_subnet_id":subnet_body["id"],
             "dr":False,
             "unknown_field": "value"  # 불필요한 필드 추가
@@ -302,14 +302,14 @@ def test_unnecessary_field(resource_manager, network_with_subnet):
     )
     assert interface_code == 400, f"불필요한 필드 추가 확인 필요, 상태코드: {interface_code}"
      
-def test_xss_attack_check(api_base_url, api_headers, resource_manager, network_with_subnet):
+def test_xss_attack_check(api_base_url, api_headers, resource_manager, network_with_subnet, zone_id):
     network_body, subnet_body = network_with_subnet
 
     interface_code, interface_body = resource_manager(
         path="/user/resource/network/network_interface",
         json={
             "name":"<script>alert('XSS')</script>", # XSS 공격 시도
-            "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "zone_id": zone_id,
             "attached_subnet_id":subnet_body["id"],
             "dr":False}
     )

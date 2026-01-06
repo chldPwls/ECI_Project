@@ -9,7 +9,7 @@ E2E_HOME_URL = "https://qatrack.elice.io/eci"
 
 def _chrome_options():
     options = Options()
-    # options.add_argument("--headless=new")
+    options.add_argument("--headless=new")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--window-size=1920,1080")
