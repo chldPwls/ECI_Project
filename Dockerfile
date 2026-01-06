@@ -15,9 +15,9 @@ ENV PYTHONIOENCODING=utf-8
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --upgrade pip && \
-    pip install -r requirements.txt
+RUN pip install --upgrade pip && pip install -r requirements.txt
 
 COPY . .
-ENTRYPOINT ["pytest"]
-CMD ["tests/e2e", "-s", "--alluredir=allure-results"]
+# ENTRYPOINT ["pytest"]
+# CMD ["tests/e2e", "-s", "--alluredir=allure-results"]
+CMD ["pytest", "tests/e2e", "-s", "--alluredir=allure-results"]
