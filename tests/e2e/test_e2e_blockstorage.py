@@ -97,7 +97,7 @@ def test_block_storage_edit_cancel(edit_page_ready):
     
     assert "edit" not in page.current_url(), f"취소 후에도 수정페이지에 있습니다: {page.current_url}"
     
-def test_scheduler_delete_cancel(e2e_driver):
+def test_block_storage_delete_cancel(e2e_driver):
     page = BlockStoragePage(e2e_driver)
     page.click_block_storage_menu()
     page.click_block_storage_tab()
@@ -143,7 +143,7 @@ def test_block_storage_detail_page_snapshot_create(e2e_driver):
     page.click_block_storage_menu()
     page.click_block_storage_tab()
     page.click_first_row()
-    
+
     page.click_snapshot_create()
     name = page.get_snapshot_name_input_value()
     page.click_create_button()
@@ -176,7 +176,6 @@ def test_block_storage_delete(e2e_driver):
     page.click_block_storage_tab()
     page.click_non_first_row()
     name = page.get_detail_name_text()
-    time.sleep(2)
     page.click_delete_button()
     page.click_modal_delete_button()
     alert_msg = page.get_alert_message()
@@ -310,7 +309,6 @@ def test_snapshot_delete(e2e_driver):
     page.click_snapshot_tab()
     page.click_non_first_row()
     name = page.get_detail_name_text()
-    time.sleep(2)
     page.click_delete_button()
     page.click_modal_delete_button()
     
@@ -438,7 +436,7 @@ def test_scheduler_edit(e2e_driver):
     max_snapshot = page.update_snapshot_value("10")
     page.click_edit_save_button()
     actual_name = page.get_name_input_value()
-    actual_max_snapshot = page.get_name_input_value()
+    actual_max_snapshot = page.get_max_snapshot_input_value()
     assert actual_name == name and actual_max_snapshot == max_snapshot, f"수정시 입력한 이름과 불일치합니다. 기대값: {name}, 실제값: {actual_name}"
     
 def test_scheduler_delete(e2e_driver):
@@ -447,12 +445,12 @@ def test_scheduler_delete(e2e_driver):
     page.click_scheduler_tab()
     page.click_non_first_row()
     name = page.get_detail_name_text()
-    time.sleep(2)
     page.click_delete_button()
     page.click_modal_delete_button()
-    
-    assert page.table_list(name) != name, "삭제 실패하였습니다."
-    
+    time.sleep(2)
+    is_present = page.table_list(name)
+    assert is_present is False, f"삭제 실패: 목록에 {name}이 여전히 존재합니다."
+
 def test_scheduler_delete_cancel(e2e_driver):
     page = BlockStoragePage(e2e_driver)
     page.click_block_storage_menu()
