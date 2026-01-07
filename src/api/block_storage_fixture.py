@@ -4,14 +4,14 @@ import src.api.api_method as api
 import pytest
 
 @pytest.fixture(scope="function")
-def post_block_storage(resource_manager):
+def post_block_storage(resource_manager, zone_id):
     payload = {
         "dr": False,
         "name": random._random_suffix(),
         "image_id": "9e6454a3-8e45-4f8c-89e7-2b156b239898",
         "size_gib": 30,
         "snapshot_id": None,
-        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": zone_id,
     }
 
     status_code, body = resource_manager(
@@ -22,11 +22,11 @@ def post_block_storage(resource_manager):
     return status_code, body["id"], name
 
 @pytest.fixture(scope="function")
-def post_snapshot(resource_manager):
+def post_snapshot(resource_manager, zone_id):
     payload = {
         "block_storage_id": "4df3452d-07e8-4bfe-a874-2df672212d61",
         "name": "테스트 스냅샷",
-        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": zone_id,
     }
 
     status_code, body = resource_manager(
@@ -37,9 +37,9 @@ def post_snapshot(resource_manager):
     return status_code, body["id"], name
 
 @pytest.fixture(scope="function")
-def post_snapshot_scheduler(resource_manager):
+def post_snapshot_scheduler(resource_manager, zone_id):
     payload = {
-        "zone_id":"0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id":zone_id,
         "name":random._random_suffix(),
         "block_storage_id":"4df3452d-07e8-4bfe-a874-2df672212d61",
         "cron_expression":"2 4 * * *",

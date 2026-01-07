@@ -1,28 +1,27 @@
-# root/src/api/object_fixture.py
 import pytest
-from src.utils.object_utils import *
+from src.utils.object_utils import generate_bucket_name, generate_user_name, wait_for_user_activation
 
 @pytest.fixture(scope="function")
-def object_bucket(resource_manager):
+def object_bucket(resource_manager, zone_id):
     bucket_name = generate_bucket_name()
     status, bucket = resource_manager(
         path = "/user/resource/storage/object_storage",
         json = {
             "name": bucket_name,
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "zone_id": zone_id,
             "size_gib": 10,
-            "tags": {"description": "pytest bucket"}
+            "tags": {"description": "4팀 bucket"}
         }
     )
     bucket["name"] = bucket_name
     return status, bucket
 
 @pytest.fixture(scope="function")
-def object_user(resource_manager, api_base_url, api_headers):
+def object_user(resource_manager, api_base_url, api_headers, zone_id):
     status, user = resource_manager(
         path = "/user/resource/storage/object_storage/user",
         json = {
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "zone_id": zone_id,
             "name": generate_user_name(),
             "tags": {"team": "user-4team4"}
         }
@@ -32,13 +31,13 @@ def object_user(resource_manager, api_base_url, api_headers):
     return status, user
 
 @pytest.fixture(scope="function")
-def user_grant(resource_manager, api_base_url, api_headers):
+def user_grant(resource_manager, api_base_url, api_headers, zone_id):
     bucket_name = generate_bucket_name()
     _, bucket = resource_manager(
         path = "/user/resource/storage/object_storage",
         json = {
             "name": bucket_name,
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+            "zone_id": zone_id,
             "size_gib": 10,
             "tags": {"description": "team4 bucket"}
         }
@@ -47,8 +46,8 @@ def user_grant(resource_manager, api_base_url, api_headers):
     _, user = resource_manager(
         path = "/user/resource/storage/object_storage/user",
         json = {
-            "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
-            "name": generate_user_name(),
+            "zone_id": zone_id,
+            "name": generate_user_name() + "user2",
             "tags": {"team": "user-4team4"}
         }
     )
@@ -58,7 +57,7 @@ def user_grant(resource_manager, api_base_url, api_headers):
     status, grant = resource_manager(
         path = "/user/resource/storage/object_storage/user_grant",
         json = {
-        "zone_id": "0a89d6fa-8588-4994-a6d6-a7c3dc5d5ad0",
+        "zone_id": zone_id,
         "object_storage_user_id": user["id"],
         "object_storage_id": bucket["id"],
         "permission": "read_only"

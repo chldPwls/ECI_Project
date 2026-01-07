@@ -2,7 +2,12 @@ import csv
 import sys
 
 
-JTL_FILE = "result.jtl"
+import os
+
+# 스크립트 파일이 있는 디렉토리를 기준으로 경로 설정
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+JTL_FILE = os.path.join(BASE_DIR, "result_300.jtl")
+
 
 latencies = []
 errors = 0

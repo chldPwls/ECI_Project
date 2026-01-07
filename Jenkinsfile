@@ -3,7 +3,6 @@ pipeline {
   options { timestamps() }
 
   stages {
-
     stage('Checkout') {
       steps { checkout scm }
     }
@@ -12,43 +11,41 @@ pipeline {
       steps {
         withCredentials([
           string(credentialsId: 'ECI_ID', variable: 'ID'),
-          string(credentialsId: 'ECI_PASSWORD', variable: 'PW')
+          string(credentialsId: 'ECI_PASSWORD', variable: 'PW'),
+          string(credentialsId: 'ZONE_ID', variable: 'ZONE_ID'),
+          string(credentialsId: 'API_BASE_URL', variable: 'API_BASE_URL'),
         ]) {
           script {
             writeFile file: '.env',
-            text: "ECI_ID=${ID}\nECI_PASSWORD=${PW}\n"
+            text: """ECI_ID=${ID}
+ECI_PASSWORD=${PW}
+ZONE_ID=${ZONE_ID}
+API_BASE_URL=${API_BASE_URL}
+"""
           }
         }
       }
     }
 
-    stage('Install') {
+    stage('Run API Test') {
       steps {
-        sh '''
-          set -e
-          python3 -m venv .venv
-          . .venv/bin/activate
-          pip install --upgrade pip
-          pip install -r requirements.txt pytest-html pytest-timeout
-          mkdir -p reports screenshots logs
-        '''
+        catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+          // docker-compose.yml에 정의된 api-test 서비스를 실행
+          // --build: 코드가 바뀌었을 수 있으니 새로 빌드
+          // --abort-on-container-exit: 테스트 끝나면 컨테이너 종료
+          sh 'docker-compose up --build --abort-on-container-exit api-test'
+          sh 'docker-compose run api-test pytest -n 4 tests/api'
+        }
       }
     }
-
-    stage('Test') {
+    
+    stage('Run E2E Test') {
       steps {
-        sh '''
-          set -e
-          . .venv/bin/activate
-          export $(grep -v '^#' .env | xargs -r)
-          rm -rf allure-results
-          mkdir -p reports allure-results
-          pytest -vv --disable-warnings -r fE tests/api \
-            --html=reports/pytest-report.html \
-            --self-contained-html \
-            --durations=0 \
-            --alluredir=allure-results
-        '''
+        catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+          sh 'rm -rf allure-results/*'
+          sh 'docker-compose up --build --abort-on-container-exit e2e-test'
+          sh 'docker-compose run api-test pytest tests/e2e'
+        }
       }
     }
   }
@@ -63,19 +60,19 @@ pipeline {
 
         publishHTML(target: [
             reportDir: 'reports',
-            reportFiles: 'pytest-report.html',
+            reportFiles: 'api-report.html, e2e-report.html',
             reportName: 'Pytest HTML Report',
-            allowMissing: false,
+            allowMissing: true,
             alwaysLinkToLastBuild: true,
             keepAll: true
         ])
 
-      junit testResults: 'reports/**/*.xml', allowEmptyResults: true
-
       archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**',
                        fingerprint: true,
                        allowEmptyArchive: true
+      
+      // 실행이 끝난 후 컨테이너들 정리
+      sh 'docker-compose down'
     }
   }
-
 }
