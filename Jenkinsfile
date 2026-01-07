@@ -42,6 +42,7 @@ API_BASE_URL=${API_BASE_URL}
     stage('Run E2E Test') {
       steps {
         catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+          sh 'rm -rf allure-results/*'
           sh 'docker-compose up --build --abort-on-container-exit e2e-test'
           sh 'docker-compose run api-test pytest tests/e2e'
         }
