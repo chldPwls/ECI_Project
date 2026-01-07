@@ -34,7 +34,6 @@ API_BASE_URL=${API_BASE_URL}
           // --build: 코드가 바뀌었을 수 있으니 새로 빌드
           // --abort-on-container-exit: 테스트 끝나면 컨테이너 종료
           sh 'docker-compose up --build --abort-on-container-exit api-test'
-          sh 'docker-compose run api-test pytest -n 4 tests/api'
         }
       }
     }
@@ -44,7 +43,6 @@ API_BASE_URL=${API_BASE_URL}
         catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
           sh 'rm -rf allure-results/*'
           sh 'docker-compose up --build --abort-on-container-exit e2e-test'
-          sh 'docker-compose run api-test pytest tests/e2e'
         }
       }
     }

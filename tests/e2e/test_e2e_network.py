@@ -1,7 +1,6 @@
 from src.utils.locator import NetworkLocator as L
 from src.pages.network_page import NetworkPage
 
-
 def test_network_menu_loaded(e2e_driver):
     network_page = NetworkPage(e2e_driver)
     network_page.click_network_menu()

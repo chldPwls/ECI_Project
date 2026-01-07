@@ -4,7 +4,6 @@ from src.pages.vm_page import VmPage, _rand
 from src.utils.locator import ComputeDashboardLocator as L 
 from src.utils.locator import VmLocator
 
-
 def test_cluster_create_edit_delete_flow(e2e_driver):
     page = ClusterPage(e2e_driver).go_cluster_list()
 

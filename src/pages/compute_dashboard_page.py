@@ -1,7 +1,6 @@
 from src.pages.base_page import BasePage
 from src.utils.locator import ComputeDashboardLocator as L
 
-
 class ComputeDashboardPage(BasePage):
     def go_dashboard(self):
         # 사이드바: 컴퓨트 > 대시보드
