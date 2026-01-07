@@ -2,7 +2,6 @@ from src.api.api_method import api_get, api_post, api_patch, api_delete
 from src.api.compute_fixture import vm_post, cluster_post
 from src.api.network_fixture import network_with_interface
 from src.api.block_storage_fixture import post_block_storage
-
   
 def test_vm_list_get(api_base_url, api_headers):
     resp = api_get(

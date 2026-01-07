@@ -27,7 +27,6 @@ class InfraPage(BasePage):
         self.wait_clickable(L.INF_INSTANCE_TYPE_TAB).click()
         logger.info("인프라 인스턴스 유형 탭 클릭 완료")
         
-        
     def click_infra_block_storage_image_tab(self):
         self.wait_clickable(L.INF_MENU).click()
         self.wait_clickable(L.INF_BLOCK_STORAGE_IMAGE_TAB).click()

@@ -3,8 +3,6 @@ import src.utils.object_utils as random
 import src.api.api_method as api
 from src.api.block_storage_fixture import *
 
-# get_all_with_pagination, post_block_storage, post_snapshot, post_snapshot_scheduler
-
 #TC-BS-API-001
 def test_block_storage_get_all(api_base_url, api_headers):
     items = get_all_with_pagination(
