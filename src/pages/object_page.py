@@ -8,8 +8,8 @@ from src.utils.locator import OSLocator as OSL
 
 class DashPage(BasePage):
     def go_dashbord(self):
-        self.wait_clickable(OSL.OS_MENU).click()
-        self.wait_clickable(OSL.OS_DASHBOARD_TAB).click()
+        self.click_stale_safe(OSL.OS_MENU)
+        self.click_stale_safe(OSL.OS_DASHBOARD_TAB)
         self.wait_visibility_element(OSL.OS_DASH_TITLE_OVERVIEW)
         return self
     

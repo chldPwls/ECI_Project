@@ -28,7 +28,7 @@ class InfraLocator:
     INF_REFRESH_BTN = (By.XPATH, "//button[normalize-space(.)='새로고침']")
     INF_LAST_UPDATED_TEXT = (By.XPATH, "//p[contains(., '마지막 업데이트')]") 
     INF_NOTICE_SPECIFIC_PAGE = (By.XPATH, "//tbody/tr[1]/td[1]")
-# Object Storage Locator
+
 class OSLocator:
     # 사이드 바
     OS_MENU = (By.CSS_SELECTOR, "[data-testid='box-archiveIcon']")

@@ -38,7 +38,6 @@ class InfraPage(BasePage):
         logger.info("인프라 공지 탭 클릭 완료")
         
     def click_resource_status_tab(self):
-        self.wait_clickable(L.INF_MENU).click()
         self.wait_clickable(L.INF_RESOURCE_STATUS_TAB).click()
         logger.info("인프라 리소스 현황 탭 클릭 완료")
     
