@@ -4,10 +4,8 @@ from selenium.webdriver.common.keys import Keys
 from src.pages.base_page import BasePage
 from src.utils.locator import ComputeVmLocator as C, VmLocator as L
 
-
 def _rand(prefix="ui-vm"):
     return f"{prefix}-{uuid.uuid4().hex[:6]}"
-
 
 class VmPage(BasePage):
 

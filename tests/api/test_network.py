@@ -1,7 +1,6 @@
 from src.api.api_method import *
 from src.api.network_fixture import *
 
-
 def test_networkinterface_get(api_base_url, api_headers):
     response = api_get(api_base_url, "/user/resource/network/network_interface", headers=api_headers, raise_on_error=False)
     assert response.status_code == 200, f"네트워크 인터페이스 불러오기 실패, 상태코드: {response.status_code}"

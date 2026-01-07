@@ -4,10 +4,8 @@ from selenium.webdriver.common.keys import Keys
 from src.pages.base_page import BasePage
 from src.utils.locator import ComputeLocator, ClusterLocator
 
-
 def _rand(prefix="ui-cluster"):
     return f"{prefix}-{uuid.uuid4().hex[:6]}"
-
 
 class ClusterPage(BasePage):
     def go_cluster_list(self):

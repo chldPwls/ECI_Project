@@ -2,7 +2,6 @@ from src.pages.block_storage_page import BlockStoragePage
 from src.utils.locator import BlockStorageLocator as BSL
 import pytest
 import uuid
-import time
 
 @pytest.fixture
 def create_page_ready(e2e_driver):
