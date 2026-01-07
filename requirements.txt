@@ -6,3 +6,4 @@ python-dotenv==1.2.1
 webdriver-manager
 PyJWT==2.10.1
 allure-pytest
+pytest-xdist==3.8.0
