@@ -1,5 +1,7 @@
 import os
 import pytest
+from pathlib import Path
+from datetime import datetime
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
@@ -41,12 +43,12 @@ def e2e_driver():
     finally:
         drv.quit()
 
-# @pytest.fixture(scope="function", autouse=True)
-# def fail_screenshot(request, e2e_driver):
-#     yield
-#     if hasattr(request.node, "rep_call") and request.node.rep_call.failed:
-#         out_dir = Path("/app/reports/screenshots")
-#         out_dir.mkdir(parents=True, exist_ok=True)
-#         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-#         safe_name = "".join(c if c.isalnum() or c in "._-" else "_" for c in request.node.name)
-#         e2e_driver.save_screenshot(str(out_dir / f"{safe_name}_{ts}.png"))
+@pytest.fixture(scope="function", autouse=True)
+def fail_screenshot(request, e2e_driver):
+    yield
+    if hasattr(request.node, "rep_call") and request.node.rep_call.failed:
+        out_dir = Path("/app/reports/screenshots")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        safe_name = "".join(c if c.isalnum() or c in "._-" else "_" for c in request.node.name)
+        e2e_driver.save_screenshot(str(out_dir / f"{safe_name}_{ts}.png"))
