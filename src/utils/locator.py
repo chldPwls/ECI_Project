@@ -459,7 +459,7 @@ class BlockStorageLocator:
     # 테이블 본문의 모든 행(tr)
     TABLE_ROWS = (By.CSS_SELECTOR, "table.MuiTable-root tbody tr.MuiTableRow-root")
     FIRST_ROW = (By.XPATH, "//tbody/tr[1]/td[1]")
-    NON_FIRST_ROW = (By.XPATH, "//tbody/tr[4]/td[1]")
+    NON_FIRST_ROW = (By.XPATH, "//tbody/tr[2]/td[1]")
     # 각 행의 첫 번째 셀 (이름이 들어가는 곳)
     ROW_NAME_CELL = (By.CSS_SELECTOR, "td:first-child")
     NEXT_PAGE_BUTTON = (By.CSS_SELECTOR, 'button[aria-label="Go to next page"]')
@@ -470,6 +470,8 @@ class BlockStorageLocator:
     HELPER_TEXT = (By.CSS_SELECTOR, "[id$='-helper-text']")
     
     DETAIL_NAME_VALUE = (By.XPATH, "//p[text()='이름']/following-sibling::div//span/p")
+    DETAIL_CRON_VALUE = (By.XPATH, "//p[text()='Cron 표현식']/following-sibling::div//span/p")
+    DETAIL_MAX_SNAPSHOT_VALUE = (By.XPATH, "//p[text()='최대 스냅샷 수']/following-sibling::div[1]/p")
     
     VM_ID_TEXT = (By.XPATH, "//a[contains(@href, 'virtual-machine')]//p")
     VM_LINK = (By.XPATH, "//a[contains(@href, 'virtual-machine')]")
